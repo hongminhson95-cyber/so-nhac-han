@@ -146,7 +146,7 @@ form{display:flex;flex-direction:column;gap:12px}
   <div class="tong" id="tong" aria-label="Tổng hợp theo tình trạng">
     <button class="o" data-k="qua" aria-pressed="false"><b>0</b><span>Quá hạn</span></button>
     <button class="o" data-k="nay" aria-pressed="false"><b>0</b><span>Hôm nay</span></button>
-    <button class="o" data-k="sap" aria-pressed="false"><b>0</b><span>3 ngày tới</span></button>
+    <button class="o" data-k="sap" aria-pressed="false"><b>0</b><span>2 ngày tới</span></button>
     <button class="o" data-k="con" aria-pressed="false"><b>0</b><span>Còn hạn</span></button>
   </div>
 
@@ -440,7 +440,7 @@ function ngay(iso){if(!iso)return null;var p=String(iso).split("-");if(p.length!
 function vn(iso){var d=ngay(iso);if(!d)return "—";return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
 function cach(a,b){var x=ngay(a),y=ngay(b);if(!x||!y)return null;return Math.round((x-y)/86400000)}
 function conNgay(iso){return cach(iso,isoHomNay())}
-function loai(r){if(r.xong)return "xong";var n=conNgay(r.han);if(n===null)return "con";if(n<0)return "qua";if(n===0)return "nay";if(n<=3)return "sap";return "con"}
+function loai(r){if(r.xong)return "xong";var n=conNgay(r.han);if(n===null)return "con";if(n<0)return "qua";if(n===0)return "nay";if(n<=2)return "sap";return "con"}
 function nhan(r){var k=loai(r),n=conNgay(r.han);
   if(k==="xong"){var tre=cach(r.ngayXong,r.han);return tre>0?"Đã báo cáo, trễ "+tre+" ngày":"Đã báo cáo"+(r.ngayXong?" "+vn(r.ngayXong).slice(0,5):"")}
   if(k==="qua")return "Quá hạn "+(-n)+" ngày";
@@ -493,6 +493,7 @@ function ve(){
     if(r.viecPhaiLam)li.appendChild(el("p","viecpl","Việc phải làm: "+r.viecPhaiLam));
     var o=[["Hạn báo cáo",vn(r.han)],["Ngày nhận",vn(r.ngayNhan)],["Người thực hiện",r.thucHien||"—"],["Người duyệt",r.duyet||"—"]];
     if(r.noiNhan)o.push(["Nơi nhận báo cáo",r.noiNhan]);
+    if(r.soLanNhac)o.push(["Đã nhắc qua email",r.soLanNhac+" lần"+(r.nhacGanNhat?" · gần nhất "+vn(r.nhacGanNhat):"")]);
     if(r.xong)o.push(["Đã gửi báo cáo",vn(r.ngayXong)+(r.soBaoCao?" · số "+r.soBaoCao:"")]);
     var dl2=el("dl","ct");
     o.forEach(function(c){var d=el("div");d.append(el("dt","",c[0]),el("dd","",c[1]));dl2.appendChild(d)});
@@ -737,7 +738,7 @@ var hen=setTimeout(function(){if(!baoCoDinh)bao(daTai?"Danh sách có thể chư
 kho.batDau({
   // ds: danh sách mới; chac = true khi nơi lưu đã trả lời đầy đủ
   ds:function(a,chac){
-    rows=(Array.isArray(a)?a:[]).map(function(x){var r={id:chu(x.id),xong:x.xong===true};TRUONG.forEach(function(t){r[t]=chu(x[t])});return r});
+    rows=(Array.isArray(a)?a:[]).map(function(x){var r={id:chu(x.id),xong:x.xong===true};TRUONG.forEach(function(t){r[t]=chu(x[t])});r.soLanNhac=+x.soLanNhac||0;r.nhacGanNhat=chu(x.nhacGanNhat);return r});
     if(chac){clearTimeout(hen);daTai=true;if(!baoCoDinh)bao("")}else if(rows.length)daTai=true;
     ve()},
   bao:function(msg,coDinh){clearTimeout(hen);if(coDinh)daTai=true;bao(msg,coDinh);ve()},
