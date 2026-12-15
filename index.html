@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sổ nhắc hạn báo cáo</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16263a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sổ nhắc hạn">
+<meta name="robots" content="noindex">
+<script>window.API="https://script.google.com/macros/s/AKfycbwkIZudXe21TKdXzZ4qJyhMrzGHI0fVT1-5v1OJN9SfhgZRFdeSKT5TuMExbORUCP66Ig/exec";if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Roboto+Slab:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Bố cục: một cột kiểu sổ công văn cho điện thoại; dải tổng hợp ở trên, thẻ văn bản xếp theo hạn, vạch màu bên trái báo tình trạng. */
+:root{
+  --giay:#f2f4f1; --the:#ffffff; --muc:#16263a; --mo:#5b6878; --ke:#d5dbd6;
+  --dau:#b3261e;            /* đỏ con dấu: màu nhấn */
+  --qua:#b3261e; --qua-nen:#fbe9e7;
+  --nay:#a85a00; --nay-nen:#fdefd8;
+  --sap:#7a6a00; --sap-nen:#f6f1c9;
+  --con:#2c5d8a; --con-nen:#e3edf6;
+  --xong:#2e6b47; --xong-nen:#e2f0e7;
+  --f-tieu:"Roboto Slab",Georgia,serif;
+  --f-than:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --giay:#10161d; --the:#19222c; --muc:#e6ebf0; --mo:#98a5b3; --ke:#2c3945;
+    --dau:#ef6b60;
+    --qua:#ff8a80; --qua-nen:#3a1917;
+    --nay:#ffb95c; --nay-nen:#3a2a10;
+    --sap:#e2d36a; --sap-nen:#33300f;
+    --con:#8dbde6; --con-nen:#16293a;
+    --xong:#86c9a0; --xong-nen:#15301f;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --giay:#10161d; --the:#19222c; --muc:#e6ebf0; --mo:#98a5b3; --ke:#2c3945;
+  --dau:#ef6b60;
+  --qua:#ff8a80; --qua-nen:#3a1917;
+  --nay:#ffb95c; --nay-nen:#3a2a10;
+  --sap:#e2d36a; --sap-nen:#33300f;
+  --con:#8dbde6; --con-nen:#16293a;
+  --xong:#86c9a0; --xong-nen:#15301f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--giay);color:var(--muc);font-family:var(--f-than);font-size:16px;line-height:1.45}
+.khung{max-width:720px;margin:0 auto;padding:20px 16px 96px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px double var(--ke);padding-bottom:12px}
+h1{font-family:var(--f-tieu);font-size:1.55rem;margin:0;text-wrap:balance;line-height:1.2}
+.homnay{color:var(--mo);font-size:.9rem;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--ke);background:var(--the);color:var(--muc);padding:10px 14px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--con);outline-offset:2px}
+.chinh{background:var(--dau);border-color:var(--dau);color:#fff;font-weight:600}
+:root[data-theme="dark"] .chinh{color:#1a0d0c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chinh{color:#1a0d0c}}
+.nho{padding:6px 10px;min-height:36px;font-size:.88rem}
+.tong{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.o{border:1px solid var(--ke);border-radius:10px;padding:8px 6px;text-align:center;background:var(--the);min-height:0;display:flex;flex-direction:column;gap:2px;align-items:center}
+.o b{font-family:var(--f-tieu);font-size:1.5rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.o span{font-size:.75rem;color:var(--mo)}
+.o[data-k="qua"] b{color:var(--qua)} .o[data-k="nay"] b{color:var(--nay)} .o[data-k="sap"] b{color:var(--sap)} .o[data-k="con"] b{color:var(--con)}
+.o[aria-pressed="true"]{border-color:var(--muc);box-shadow:inset 0 0 0 1px var(--muc)}
+.loc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.loc select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--ke);background:var(--the);color:var(--muc);min-height:40px;max-width:100%}
+.loc label{font-size:.85rem;color:var(--mo)}
+.loc .day{margin-left:auto}
+#ds,#dslich{display:flex;flex-direction:column;gap:10px;list-style:none;margin:0;padding:0}
+.khu{display:flex;flex-direction:column;gap:16px}
+.khu[hidden]{display:none}
+form[hidden],.tab[hidden]{display:none}
+.toi{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem;width:100%;justify-content:flex-end}
+.tab{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab button[aria-pressed="true"]{background:var(--muc);color:var(--giay);border-color:var(--muc);font-weight:600}
+.nhomlich{font-family:var(--f-tieu);font-size:1rem;margin-top:6px}
+.vb{background:var(--the);border:1px solid var(--ke);border-left:6px solid var(--con);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.vb[data-k="qua"]{border-left-color:var(--qua)} .vb[data-k="nay"]{border-left-color:var(--nay)}
+.vb[data-k="sap"]{border-left-color:var(--sap)} .vb[data-k="xong"]{border-left-color:var(--xong);opacity:.8}
+.dau-the{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.vb h2{font-size:1.02rem;font-weight:600;margin:0;overflow-wrap:anywhere}
+.nhan{flex:none;font-size:.78rem;font-weight:600;border-radius:999px;padding:3px 10px;white-space:nowrap;background:var(--con-nen);color:var(--con)}
+.vb[data-k="qua"] .nhan{background:var(--qua-nen);color:var(--qua)}
+.vb[data-k="nay"] .nhan{background:var(--nay-nen);color:var(--nay)}
+.vb[data-k="sap"] .nhan{background:var(--sap-nen);color:var(--sap)}
+.vb[data-k="xong"] .nhan{background:var(--xong-nen);color:var(--xong)}
+.ct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:0;font-size:.9rem}
+.ct div{min-width:0}
+.ct dt{color:var(--mo);font-size:.75rem}
+.ct dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.so{font-size:.8rem;color:var(--mo);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.viecpl,.ghichu{margin:0;font-size:.9rem;overflow-wrap:anywhere}
+.ghichu{color:var(--mo);font-style:italic}
+.khoi{border-top:1px dashed var(--ke);padding-top:12px;display:flex;flex-direction:column;gap:12px}
+.khoi[hidden]{display:none}
+.ten-vb{margin:0 0 12px;font-size:.9rem;color:var(--mo);overflow-wrap:anywhere}
+.goiy{margin:0;font-size:.85rem;color:var(--nay)}
+.goiy[hidden]{display:none}
+.dscb{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow:auto}
+.dscb li{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--ke);border-radius:8px;padding:8px 10px}
+.dscb .ten{font-weight:600;overflow-wrap:anywhere}
+.dscb .thu{font-size:.8rem;color:var(--mo);overflow-wrap:anywhere}
+.dscb .rong{border-style:dashed;color:var(--mo);justify-content:center}
+.chon{display:flex;gap:8px;align-items:center;font-size:.9rem}
+.truong input[type="checkbox"],.chon input{width:auto;min-height:0}
+.viec{display:flex;gap:8px;flex-wrap:wrap}
+.trong,.bao{border:1px dashed var(--ke);border-radius:10px;padding:18px;text-align:center;color:var(--mo)}
+.bao{border-style:solid;text-align:left;font-size:.9rem;padding:10px 14px}
+.bao[hidden],.trong[hidden]{display:none}
+.them{position:fixed;right:16px;bottom:16px;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:999px;padding:12px 20px}
+dialog{border:1px solid var(--ke);border-radius:14px;background:var(--the);color:var(--muc);padding:18px;width:min(520px,calc(100vw - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(10,16,24,.55)}
+dialog h3{font-family:var(--f-tieu);margin:0 0 12px;font-size:1.2rem}
+form{display:flex;flex-direction:column;gap:12px}
+.truong{display:flex;flex-direction:column;gap:4px}
+.truong label{font-size:.85rem;color:var(--mo)}
+.truong input,.truong textarea,.truong select{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--ke);background:var(--giay);color:var(--muc);width:100%;min-height:44px}
+.hai{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.nut{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+.loi{color:var(--qua);font-size:.88rem;min-height:1.2em;margin:0}
+#tin{min-height:240px;font-size:.9rem;resize:vertical}
+.xoa{color:var(--qua);margin-right:auto}
+@media (max-width:420px){.tong{grid-template-columns:repeat(2,1fr)}.hai{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){button{transition:background-color .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<div class="khung">
+  <header>
+    <h1>Sổ nhắc hạn báo cáo</h1>
+    <div class="homnay" id="homnay"></div>
+  </header>
+
+  <div class="tab" role="group" aria-label="Chọn phần">
+    <button type="button" id="tab-bc" aria-pressed="true">Hạn báo cáo</button>
+    <button type="button" id="tab-lich" aria-pressed="false">Lịch công tác</button>
+  </div>
+
+  <div class="khu" id="khu-bc">
+  <div class="tong" id="tong" aria-label="Tổng hợp theo tình trạng">
+    <button class="o" data-k="qua" aria-pressed="false"><b>0</b><span>Quá hạn</span></button>
+    <button class="o" data-k="nay" aria-pressed="false"><b>0</b><span>Hôm nay</span></button>
+    <button class="o" data-k="sap" aria-pressed="false"><b>0</b><span>3 ngày tới</span></button>
+    <button class="o" data-k="con" aria-pressed="false"><b>0</b><span>Còn hạn</span></button>
+  </div>
+
+  <div class="loc">
+    <label for="nguoi">Người thực hiện</label>
+    <select id="nguoi"><option value="">Tất cả</option></select>
+    <label for="coquan">Cơ quan ban hành</label>
+    <select id="coquan"><option value="">Tất cả</option></select>
+    <label><input type="checkbox" id="hienxong"> Hiện việc đã báo cáo</label>
+    <button class="nho day" id="nutnhac" type="button">Soạn tin nhắc việc</button>
+    <button class="nho" id="nutcb" type="button" hidden>Danh sách cán bộ</button>
+  </div>
+
+  <div class="bao" id="bao" hidden></div>
+  <ul id="ds"></ul>
+  <div class="trong" id="trong" hidden></div>
+  </div>
+
+  <div class="khu" id="khu-lich" hidden>
+    <div class="loc">
+      <label class="chon" for="hienqua"><input type="checkbox" id="hienqua"> Hiện lịch đã qua</label>
+      <button class="nho day" id="nuttinlich" type="button">Soạn tin lịch gửi lãnh đạo</button>
+    </div>
+    <ul id="dslich"></ul>
+    <div class="trong" id="tronglich" hidden></div>
+  </div>
+</div>
+
+<button class="chinh them" id="nutthem" type="button" hidden>+ Thêm văn bản</button>
+
+<dialog id="hopvb">
+  <h3 id="tdhop">Thêm văn bản</h3>
+  <form id="bieu" novalidate>
+    <div class="hai">
+      <div class="truong"><label for="f-so">Số, ký hiệu</label><input id="f-so" autocomplete="off"></div>
+      <div class="truong"><label for="f-ngayvb">Ngày văn bản</label><input id="f-ngayvb" type="date"></div>
+    </div>
+    <div class="truong"><label for="f-cq">Cơ quan ban hành</label><input id="f-cq" list="dscq" autocomplete="off"></div>
+    <div class="truong"><label for="f-tieude">Trích yếu văn bản (bắt buộc)</label><textarea id="f-tieude" rows="2" required></textarea></div>
+    <div class="truong"><label for="f-viec">Việc đơn vị phải làm</label><textarea id="f-viec" rows="2"></textarea></div>
+    <div class="hai">
+      <div class="truong"><label for="f-nhan">Ngày nhận</label><input id="f-nhan" type="date"></div>
+      <div class="truong"><label for="f-han">Hạn báo cáo (bắt buộc)</label><input id="f-han" type="date" required></div>
+    </div>
+    <div class="hai">
+      <div class="truong"><label for="f-th">Người thực hiện báo cáo</label><select id="f-th"></select></div>
+      <div class="truong"><label for="f-duyet">Người duyệt báo cáo</label><select id="f-duyet"></select></div>
+    </div>
+    <p class="goiy" id="goiycb" hidden>Chưa có danh sách cán bộ để chọn. Đóng hộp này, bấm “Danh sách cán bộ” ở trang chính để nhập họ tên trước.</p>
+    <div class="truong"><label for="f-noinhan">Nơi nhận báo cáo, đầu mối</label><input id="f-noinhan" list="dsnoinhan" autocomplete="off"></div>
+    <div class="truong"><label for="f-ghichu">Ghi chú</label><input id="f-ghichu" autocomplete="off"></div>
+    <div class="khoi" id="khoixong" hidden>
+      <div class="hai">
+        <div class="truong"><label for="f-ngaygui">Ngày gửi báo cáo</label><input id="f-ngaygui" type="date"></div>
+        <div class="truong"><label for="f-sobc">Số văn bản báo cáo</label><input id="f-sobc" autocomplete="off"></div>
+      </div>
+    </div>
+    <datalist id="dsnguoi"></datalist><datalist id="dscq"></datalist><datalist id="dsnoinhan"></datalist>
+    <p class="loi" id="loi" role="alert"></p>
+    <div class="nut">
+      <button type="button" class="xoa" id="nutxoa" hidden>Xoá văn bản</button>
+      <button type="button" id="nuthuy">Huỷ</button>
+      <button type="submit" class="chinh" id="nutluu">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="hopxong">
+  <h3>Đã gửi báo cáo</h3>
+  <p class="ten-vb" id="x-ten"></p>
+  <form id="bieuxong" novalidate>
+    <div class="hai">
+      <div class="truong"><label for="x-ngay">Ngày gửi báo cáo</label><input id="x-ngay" type="date"></div>
+      <div class="truong"><label for="x-so">Số văn bản báo cáo (nếu có)</label><input id="x-so" autocomplete="off"></div>
+    </div>
+    <p class="loi" id="loixong" role="alert"></p>
+    <div class="nut">
+      <button type="button" id="huyxong">Huỷ</button>
+      <button type="submit" class="chinh" id="nutxong">Xác nhận đã báo cáo</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="hoplich">
+  <h3 id="tdlich">Thêm lịch</h3>
+  <form id="bieulich" novalidate>
+    <div class="truong"><label for="l-noidung">Nội dung (bắt buộc)</label><textarea id="l-noidung" rows="2" required></textarea></div>
+    <div class="hai">
+      <div class="truong"><label for="l-loai">Loại</label><select id="l-loai"><option>Họp</option><option>Tập huấn</option><option>Công tác</option><option>Tiếp công dân</option><option>Khác</option></select></div>
+      <div class="truong"><label for="l-gio">Giờ bắt đầu</label><input id="l-gio" type="time"></div>
+    </div>
+    <div class="hai">
+      <div class="truong"><label for="l-ngay">Ngày (bắt buộc)</label><input id="l-ngay" type="date" required></div>
+      <div class="truong"><label for="l-denngay">Đến ngày (nếu nhiều ngày)</label><input id="l-denngay" type="date"></div>
+    </div>
+    <div class="truong"><label for="l-diadiem">Địa điểm</label><input id="l-diadiem" list="dsdiadiem" autocomplete="off"></div>
+    <div class="truong"><label for="l-nguoidu">Người dự</label><input id="l-nguoidu" list="dscbten" autocomplete="off"></div>
+    <div class="truong"><label for="l-chutri">Chủ trì hoặc đơn vị mời</label><input id="l-chutri" autocomplete="off"></div>
+    <div class="truong"><label for="l-chuanbi">Cần chuẩn bị</label><textarea id="l-chuanbi" rows="2"></textarea></div>
+    <div class="truong"><label for="l-ghichu">Ghi chú</label><input id="l-ghichu" autocomplete="off"></div>
+    <datalist id="dsdiadiem"></datalist><datalist id="dscbten"></datalist>
+    <p class="loi" id="loilich" role="alert"></p>
+    <div class="nut">
+      <button type="button" class="xoa" id="xoalich" hidden>Xoá lịch</button>
+      <button type="button" id="huylich">Huỷ</button>
+      <button type="submit" class="chinh" id="luulich">Lưu</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="hopcb">
+  <h3>Danh sách cán bộ</h3>
+  <ul id="dscb" class="dscb"></ul>
+  <form id="bieucb" novalidate>
+    <div class="truong"><label for="cb-ten" id="td-cb">Thêm cán bộ: họ và tên</label><input id="cb-ten" autocomplete="off"></div>
+    <div class="truong"><label for="cb-email">Email đăng nhập và nhận tin nhắc</label><input id="cb-email" type="email" autocomplete="off" autocapitalize="off"></div>
+    <label class="chon" for="cb-chihuy"><input type="checkbox" id="cb-chihuy"> Là chỉ huy duyệt báo cáo</label>
+    <label class="chon" for="cb-nhaplieu"><input type="checkbox" id="cb-nhaplieu"> Được nhập liệu, xem tất cả văn bản và lịch công tác</label>
+    <p class="loi" id="loicb" role="alert"></p>
+    <div class="nut">
+      <button type="button" class="xoa" id="xoacb" hidden>Xoá cán bộ</button>
+      <button type="button" id="dongcb">Đóng</button>
+      <button type="submit" class="chinh" id="luucb">Thêm cán bộ</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="hopdn">
+  <h3>Đăng nhập</h3>
+  <form id="bieudn1" novalidate>
+    <div class="truong"><label for="dn-email">Email của đồng chí (đã được người quản lý sổ thêm vào danh sách)</label><input id="dn-email" type="email" autocomplete="email" autocapitalize="off"></div>
+    <p class="loi" id="loidn1" role="alert"></p>
+    <div class="nut"><button type="submit" class="chinh" id="nutdn1">Gửi mã về email</button></div>
+  </form>
+  <form id="bieudn2" novalidate hidden>
+    <p class="ten-vb" id="dn-huongdan"></p>
+    <div class="truong"><label for="dn-ma">Mã 6 số trong thư</label><input id="dn-ma" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div>
+    <p class="loi" id="loidn2" role="alert"></p>
+    <div class="nut">
+      <button type="button" id="dn-doi">Đổi email</button>
+      <button type="submit" class="chinh" id="nutdn2">Xác nhận</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="hoptin">
+  <h3>Tin nhắc việc</h3>
+  <div class="truong"><label for="tin">Chép rồi dán vào Zalo hoặc email</label><textarea id="tin" readonly></textarea></div>
+  <p class="loi" id="tt-chep"></p>
+  <div class="nut">
+    <button type="button" id="dongtin">Đóng</button>
+    <button type="button" class="chinh" id="cheptin">Chép tin nhắn</button>
+  </div>
+</dialog>
+
+<script>
+// Nơi lưu của bản Google: gọi các hàm trong Code.gs. Đăng nhập bằng email có trong danh sách cán bộ
+// (mã 6 số gửi về hộp thư, máy được nhớ), máy chủ tự lọc: ai không được nhập liệu chỉ nhận văn bản của mình.
+window.kho=(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var phien="", toi=null, c=null, dangGhi=false, xemLich=false, emailDn="", oToi=null;
+try{phien=localStorage.getItem("phien")||""}catch(e){}
+
+function goi(ten){var a=Array.prototype.slice.call(arguments,1);
+  // Bản cài trên điện thoại: giao diện nằm ngoài Google, gọi về Code.gs (doPost) qua mạng.
+  if(window.API)return fetch(window.API,{method:"POST",body:JSON.stringify({ham:ten,a:a}),redirect:"follow"})
+    .then(function(r){return r.json()}).then(function(j){if(j&&j.ok)return j.kq;throw new Error(j&&j.loi||"LOI_MAY_CHU")});
+  return new Promise(function(ok,hong){
+    if(!(window.google&&google.script&&google.script.run)){hong(new Error("NGOAI"));return}
+    var r=google.script.run.withSuccessHandler(ok).withFailureHandler(hong);
+    if(typeof r[ten]!=="function"){hong(new Error("THIEU_HAM "+ten));return}
+    r[ten].apply(r,a)})}
+function tin(e){return String(e&&e.message||e||"")}
+function co(e,ma){return tin(e).indexOf(ma)>=0}
+function quenPhien(){phien="";toi=null;xemLich=false;try{localStorage.removeItem("phien")}catch(x){}}
+function raNgoai(){quenPhien();c.ds([],true);c.cb([]);c.lich([]);veToi();c.veLai();moDangNhap()}
+
+function loi(e){
+  if(co(e,"CHUA_DANG_NHAP")){raNgoai();return "Phiên đăng nhập đã hết. Đăng nhập lại rồi làm lại thao tác."}
+  if(co(e,"KHONG_QUYEN"))return "Tài khoản của đồng chí không được làm thao tác này.";
+  if(co(e,"THIEU_HAM"))return "Phần Code.gs trên Google chưa phải bản mới. Dán lại file Code.gs mới nhất, rồi vào Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới.";
+  if(co(e,"TRUNG_EMAIL"))return "Email này đã thuộc về một cán bộ khác trong danh sách.";
+  if(co(e,"TRUNG_TEN"))return "Đã có cán bộ tên này trong danh sách.";
+  if(co(e,"THIEU"))return "Còn thiếu ô bắt buộc.";
+  if(co(e,"NGOAI"))return "Đây là bản xem trước, không lưu được. Mở ứng dụng bằng đường dẫn ứng dụng web của Google.";
+  return "Chưa lưu được, kiểm tra mạng rồi bấm lại. (chi tiết: "+(tin(e).slice(0,140)||"không rõ")+")"}
+
+// ----- Ai đang dùng (hiện ở đầu trang) -----
+function veToi(){
+  if(!oToi){oToi=document.createElement("div");oToi.className="toi";document.querySelector("header").appendChild(oToi)}
+  oToi.replaceChildren();
+  var b=document.createElement("button");b.type="button";b.className="nho";
+  if(toi){
+    var s=document.createElement("span");s.textContent=toi.hoTen+(toi.nhapLieu?" (nhập liệu)":"");
+    b.textContent="Đăng xuất";
+    // Hỏi lại trước khi thoát để khỏi bấm nhầm
+    b.addEventListener("click",function(){
+      var h=document.createElement("span");h.textContent="Đăng xuất khỏi máy này?";
+      var co2=document.createElement("button");co2.type="button";co2.className="nho";co2.textContent="Đăng xuất";
+      var kh=document.createElement("button");kh.type="button";kh.className="nho";kh.textContent="Không";
+      co2.addEventListener("click",function(){var p=phien;raNgoai();goi("dangXuat",p).catch(function(){})});
+      kh.addEventListener("click",veToi);
+      oToi.replaceChildren(h,kh,co2);kh.focus();
+    });
+    oToi.append(s,b);
+  }else{b.textContent="Đăng nhập";b.addEventListener("click",moDangNhap);oToi.appendChild(b)}
+}
+
+// ----- Tải dữ liệu -----
+function nhan(r){toi=r.toi;veToi();c.ds(r.vanBan,true);c.veLai();taiCb();taiLich()}
+function tai(){
+  if(!phien||dangGhi)return;
+  goi("batDau",phien).then(function(r){if(!dangGhi&&phien)nhan(r)},function(e){
+    if(co(e,"NGOAI")){c.ds([],true);c.bao("Đây là bản xem trước. Mở ứng dụng bằng đường dẫn ứng dụng web của Google.",true);return}
+    if(co(e,"CHUA_DANG_NHAP")){raNgoai();return}
+    c.bao("Chưa tải được danh sách mới nhất. Kiểm tra mạng; trang sẽ tự thử lại.")})}
+function taiCb(){if(phien&&toi&&toi.nhapLieu)goi("layCanBo",phien).then(function(a){c.cb(a)},function(){})}
+function taiLich(){if(phien&&toi&&toi.nhapLieu&&xemLich)goi("layLich",phien).then(function(a){c.lich(a)},function(){})}
+function ghi(p){dangGhi=true;return p.then(function(ds){dangGhi=false;c.ds(ds,true)},function(e){dangGhi=false;throw e})}
+
+// ----- Đăng nhập: email → mã 6 số gửi về thư → nhớ máy -----
+function buoc(n){$("bieudn1").hidden=n!==1;$("bieudn2").hidden=n!==2}
+function moDangNhap(){
+  if($("hopdn").open)return;
+  buoc(1);$("loidn1").textContent="";$("nutdn1").disabled=false;$("hopdn").showModal();$("dn-email").focus()}
+function loiDn(e){
+  if(co(e,"EMAIL_SAI"))return "Email chưa đúng dạng, ví dụ ten@gmail.com.";
+  if(co(e,"CHUA_MOI"))return "Email này chưa có trong danh sách cán bộ. Nhờ người quản lý sổ thêm email của đồng chí.";
+  if(co(e,"CHO_1_PHUT"))return "Vừa gửi mã rồi. Chờ 1 phút rồi bấm gửi lại.";
+  if(co(e,"MA_SAI"))return "Mã chưa đúng. Xem lại thư rồi nhập lại.";
+  if(co(e,"MA_HET_HAN"))return "Mã đã hết hạn hoặc nhập sai quá nhiều lần. Bấm Đổi email để nhận mã mới.";
+  if(co(e,"NGOAI"))return "Đây là bản xem trước, không đăng nhập được.";
+  return "Chưa làm được, kiểm tra mạng rồi bấm lại. (chi tiết: "+(tin(e).slice(0,140)||"không rõ")+")"}
+$("bieudn1").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var e=$("dn-email").value.trim().toLowerCase();
+  if(!e){$("loidn1").textContent="Nhập email của đồng chí.";return}
+  $("nutdn1").disabled=true;$("loidn1").textContent="Đang gửi mã…";
+  goi("guiMa",e).then(function(){
+    emailDn=e;$("dn-huongdan").textContent="Đã gửi mã 6 số tới "+e+". Mở hộp thư để lấy mã (nếu chưa thấy, xem cả mục Thư rác).";
+    $("dn-ma").value="";$("loidn2").textContent="";$("nutdn2").disabled=false;buoc(2);$("dn-ma").focus();
+  },function(x){$("nutdn1").disabled=false;$("loidn1").textContent=loiDn(x)});
+});
+$("dn-doi").addEventListener("click",function(){buoc(1);$("loidn1").textContent="";$("nutdn1").disabled=false});
+$("bieudn2").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var m=$("dn-ma").value.trim();
+  if(!m){$("loidn2").textContent="Nhập mã 6 số.";return}
+  $("nutdn2").disabled=true;$("loidn2").textContent="Đang kiểm tra…";
+  goi("xacNhan",emailDn,m).then(function(r){
+    phien=r.phien;try{localStorage.setItem("phien",phien)}catch(e){}
+    $("hopdn").close();c.bao("");nhan(r);
+  },function(x){$("nutdn2").disabled=false;$("loidn2").textContent=loiDn(x)});
+});
+
+return {
+  duocGhi:function(){return !!(toi&&toi.nhapLieu)},
+  duocDanhDau:function(){return !!toi},
+  coLich:function(){return !!(toi&&toi.nhapLieu)},
+  chuaCoGi:function(){return toi?(toi.nhapLieu?"":"Đồng chí chưa có văn bản nào được giao."):"Đăng nhập để xem văn bản được giao."},
+  truocKhiGhi:function(viec){if(toi)viec();else moDangNhap()},
+  loi:loi,
+  luu:function(d){return ghi(goi("luu",phien,d))},
+  xong:function(id,x,ngayGui,soBc){return ghi(goi("doiXong",phien,id,!!x,ngayGui,soBc))},
+  xoa:function(id){return ghi(goi("xoa",phien,id))},
+  luuCb:function(d){return goi("luuCanBo",phien,d).then(function(r){c.cb(r.canBo);c.ds(r.vanBan,true)})},
+  xoaCb:function(id){return goi("xoaCanBo",phien,id).then(function(a){c.cb(a)})},
+  moLich:function(xong){xemLich=true;taiLich();xong()},
+  luuLich:function(d){return goi("luuLich",phien,d).then(function(a){c.lich(a)})},
+  xoaLich:function(id){return goi("xoaLich",phien,id).then(function(a){c.lich(a)})},
+  batDau:function(cc){
+    c=cc;veToi();
+    if(phien)tai();else{c.ds([],true);moDangNhap()}
+    setInterval(function(){if(!document.hidden)tai()},60000);
+    document.addEventListener("visibilitychange",function(){if(!document.hidden)tai()});
+  }
+};
+})();
+</script>
+<script>
+// Phần dùng chung cho cả hai bản. Nơi lưu (window.kho) do kho-claude.js hoặc kho-google.js cung cấp.
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var kho=window.kho, canBo=[], suaCb=null, choXoaCb=false, rows=[], daTai=false, dangSua=null, dangXong=null, locK="", choXoa=false, baoCoDinh=false;
+var TRUONG=["soKyHieu","ngayVanBan","coQuan","tieuDe","viecPhaiLam","ngayNhan","han","thucHien","duyet","noiNhan","ghiChu","ngayXong","soBaoCao"];
+
+function isoHomNay(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function ngay(iso){if(!iso)return null;var p=String(iso).split("-");if(p.length!==3)return null;var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d}
+function vn(iso){var d=ngay(iso);if(!d)return "—";return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()}
+function cach(a,b){var x=ngay(a),y=ngay(b);if(!x||!y)return null;return Math.round((x-y)/86400000)}
+function conNgay(iso){return cach(iso,isoHomNay())}
+function loai(r){if(r.xong)return "xong";var n=conNgay(r.han);if(n===null)return "con";if(n<0)return "qua";if(n===0)return "nay";if(n<=3)return "sap";return "con"}
+function nhan(r){var k=loai(r),n=conNgay(r.han);
+  if(k==="xong"){var tre=cach(r.ngayXong,r.han);return tre>0?"Đã báo cáo, trễ "+tre+" ngày":"Đã báo cáo"+(r.ngayXong?" "+vn(r.ngayXong).slice(0,5):"")}
+  if(k==="qua")return "Quá hạn "+(-n)+" ngày";
+  if(k==="nay")return "Hạn hôm nay";
+  if(n===null)return "Chưa có hạn";
+  return "Còn "+n+" ngày"}
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function chu(v){return typeof v==="string"?v:""}
+function bao(msg,coDinh){var b=$("bao");baoCoDinh=!!(msg&&coDinh);if(msg){b.textContent=msg;b.hidden=false}else{b.hidden=true}}
+function xepVi(a,b){return a.localeCompare(b,"vi")}
+function napChon(sel,giaTri){var cu=sel.value;sel.replaceChildren(new Option("Tất cả",""));
+  giaTri.forEach(function(t){sel.add(new Option(t,t))});sel.value=giaTri.indexOf(cu)>=0?cu:""}
+function napGoiY(id,giaTri){var dl=$(id);dl.replaceChildren();giaTri.forEach(function(t){var o=document.createElement("option");o.value=t;dl.appendChild(o)})}
+function tenCb(chiHuy){var a=canBo.filter(function(c){return !chiHuy||c.chiHuy});if(chiHuy&&!a.length)a=canBo;return a.map(function(c){return c.hoTen}).sort(xepVi)}
+// Ô bấm chọn người: lấy từ danh sách cán bộ; tên cũ không còn trong danh sách vẫn được giữ.
+function napNguoi(sel,ds,giu){var v=giu!==undefined?giu:sel.value;sel.replaceChildren(new Option("(chưa chọn)",""));
+  ds.forEach(function(t){sel.add(new Option(t,t))});if(v&&ds.indexOf(v)<0)sel.add(new Option(v,v));sel.value=v||""}
+function khacNhau(lay){var m={};rows.forEach(function(r){lay(r).forEach(function(t){if(t)m[t]=1})});return Object.keys(m).sort(xepVi)}
+
+function ve(){
+  var dem={qua:0,nay:0,sap:0,con:0};
+  rows.forEach(function(r){var k=loai(r);if(dem[k]!==undefined)dem[k]++});
+  $("tong").querySelectorAll(".o").forEach(function(o){
+    o.querySelector("b").textContent=dem[o.dataset.k];
+    o.setAttribute("aria-pressed",String(locK===o.dataset.k))});
+  napChon($("nguoi"),khacNhau(function(r){return [r.thucHien]}));
+  napChon($("coquan"),khacNhau(function(r){return [r.coQuan]}));
+  napGoiY("dsnguoi",khacNhau(function(r){return [r.thucHien,r.duyet]}));
+  napGoiY("dscq",khacNhau(function(r){return [r.coQuan]}));
+  napGoiY("dsnoinhan",khacNhau(function(r){return [r.noiNhan]}));
+
+  var hienXong=$("hienxong").checked, ng=$("nguoi").value, cq=$("coquan").value, duocGhi=kho.duocGhi(), danhDau=!!(kho.duocDanhDau&&kho.duocDanhDau());
+  var xem=rows.filter(function(r){
+    var k=loai(r);
+    if(k==="xong"&&!hienXong)return false;
+    if(locK&&k!==locK)return false;
+    if(ng&&r.thucHien!==ng)return false;
+    if(cq&&r.coQuan!==cq)return false;
+    return true;
+  }).sort(function(a,b){
+    if(!!a.xong!==!!b.xong)return a.xong?1:-1;
+    return (a.han||"9999").localeCompare(b.han||"9999")});
+  var ds=$("ds");ds.replaceChildren();
+  xem.forEach(function(r){
+    var k=loai(r),li=el("li","vb");li.dataset.k=k;
+    var so=[r.soKyHieu?"Số "+r.soKyHieu:"",r.coQuan,r.ngayVanBan?"ngày "+vn(r.ngayVanBan):""].filter(Boolean).join(" · ");
+    if(so)li.appendChild(el("div","so",so));
+    var dau=el("div","dau-the");dau.append(el("h2","",r.tieuDe||"(chưa có trích yếu)"),el("span","nhan",nhan(r)));
+    li.appendChild(dau);
+    if(r.viecPhaiLam)li.appendChild(el("p","viecpl","Việc phải làm: "+r.viecPhaiLam));
+    var o=[["Hạn báo cáo",vn(r.han)],["Ngày nhận",vn(r.ngayNhan)],["Người thực hiện",r.thucHien||"—"],["Người duyệt",r.duyet||"—"]];
+    if(r.noiNhan)o.push(["Nơi nhận báo cáo",r.noiNhan]);
+    if(r.xong)o.push(["Đã gửi báo cáo",vn(r.ngayXong)+(r.soBaoCao?" · số "+r.soBaoCao:"")]);
+    var dl2=el("dl","ct");
+    o.forEach(function(c){var d=el("div");d.append(el("dt","",c[0]),el("dd","",c[1]));dl2.appendChild(d)});
+    li.appendChild(dl2);
+    if(r.ghiChu)li.appendChild(el("p","ghichu","Ghi chú: "+r.ghiChu));
+    if(duocGhi!==false||danhDau){
+      var v=el("div","viec");
+      var b1=el("button","nho",r.xong?"Mở lại":"Đánh dấu đã báo cáo");b1.type="button";
+      b1.addEventListener("click",function(){kho.truocKhiGhi(function(){
+        if(!r.xong){moXong(r);return}
+        b1.disabled=true;kho.xong(r.id,false,"","").catch(function(e){b1.disabled=false;bao(kho.loi(e))})})});
+      var b2=el("button","nho","Sửa");b2.type="button";b2.addEventListener("click",function(){kho.truocKhiGhi(function(){moHop(r)})});
+      v.appendChild(b1);if(duocGhi!==false)v.appendChild(b2);li.appendChild(v);
+    }
+    ds.appendChild(li)});
+  var tr=$("trong");
+  if(xem.length){tr.hidden=true}
+  else{tr.hidden=false;
+    tr.textContent=!daTai?"Đang tải danh sách…":(rows.length?"Không có văn bản nào khớp bộ lọc đang chọn.":(duocGhi===false?((kho.chuaCoGi&&kho.chuaCoGi())||"Chưa có văn bản nào được nhập."):"Chưa có văn bản nào. Bấm “+ Thêm văn bản” để nhập văn bản đầu tiên."))}
+  $("nutthem").hidden=!daTai||duocGhi===false;
+  $("nutcb").hidden=!daTai||duocGhi===false;
+  var coLich=kho.coLich?kho.coLich():true;
+  document.querySelector(".tab").hidden=!coLich;
+  if(!coLich&&tab==="lich")doiTab("bc");
+}
+
+var O={soKyHieu:"f-so",ngayVanBan:"f-ngayvb",coQuan:"f-cq",tieuDe:"f-tieude",viecPhaiLam:"f-viec",ngayNhan:"f-nhan",han:"f-han",thucHien:"f-th",duyet:"f-duyet",noiNhan:"f-noinhan",ghiChu:"f-ghichu",ngayXong:"f-ngaygui",soBaoCao:"f-sobc"};
+
+function moHop(r){
+  dangSua=r||null;choXoa=false;
+  $("tdhop").textContent=r?"Sửa văn bản":"Thêm văn bản";
+  napNguoi($("f-th"),tenCb(false),r?r.thucHien:"");napNguoi($("f-duyet"),tenCb(true),r?r.duyet:"");
+  $("goiycb").hidden=canBo.length>0;
+  TRUONG.forEach(function(t){$(O[t]).value=r?chu(r[t]):""});
+  if(!r)$("f-nhan").value=isoHomNay();
+  $("khoixong").hidden=!(r&&r.xong);
+  $("loi").textContent="";$("nutluu").disabled=false;
+  var x=$("nutxoa");x.hidden=!r;x.disabled=false;x.textContent="Xoá văn bản";
+  $("hopvb").showModal();$("hopvb").scrollTop=0;
+}
+
+$("bieu").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var d={id:dangSua?dangSua.id:""},daXong=!!(dangSua&&dangSua.xong);
+  TRUONG.forEach(function(t){if((t==="ngayXong"||t==="soBaoCao")&&!daXong)return;d[t]=$(O[t]).value.trim()});
+  if(!d.tieuDe){$("loi").textContent="Nhập trích yếu văn bản.";$("f-tieude").focus();return}
+  if(!d.han){$("loi").textContent="Chọn hạn báo cáo.";$("f-han").focus();return}
+  if(d.ngayNhan&&d.han<d.ngayNhan){$("loi").textContent="Hạn báo cáo đang sớm hơn ngày nhận. Kiểm tra lại hai ngày.";return}
+  if(d.ngayVanBan&&d.ngayNhan&&d.ngayNhan<d.ngayVanBan){$("loi").textContent="Ngày nhận đang sớm hơn ngày văn bản. Kiểm tra lại hai ngày.";return}
+  $("nutluu").disabled=true;$("loi").textContent="Đang lưu…";
+  kho.luu(d).then(function(){$("hopvb").close()},function(e){$("loi").textContent=kho.loi(e);$("nutluu").disabled=false});
+});
+$("nuthuy").addEventListener("click",function(){$("hopvb").close()});
+$("nutxoa").addEventListener("click",function(){
+  if(!dangSua)return;
+  if(!choXoa){choXoa=true;$("nutxoa").textContent="Bấm lần nữa để xoá hẳn";return}
+  $("nutxoa").disabled=true;
+  kho.xoa(dangSua.id).then(function(){$("hopvb").close()},function(e){$("loi").textContent=kho.loi(e);$("nutxoa").disabled=false});
+});
+$("nutthem").addEventListener("click",function(){kho.truocKhiGhi(function(){if(tab==="lich")moLich(null);else moHop(null)})});
+
+function moXong(r){dangXong=r;$("x-ten").textContent=r.tieuDe;$("x-ngay").value=isoHomNay();$("x-so").value="";$("loixong").textContent="";$("nutxong").disabled=false;$("hopxong").showModal()}
+$("bieuxong").addEventListener("submit",function(ev){
+  ev.preventDefault();if(!dangXong)return;
+  var ng=$("x-ngay").value;
+  if(!ng){$("loixong").textContent="Chọn ngày gửi báo cáo.";return}
+  $("nutxong").disabled=true;$("loixong").textContent="Đang lưu…";
+  kho.xong(dangXong.id,true,ng,$("x-so").value.trim()).then(function(){$("hopxong").close()},function(e){$("loixong").textContent=kho.loi(e);$("nutxong").disabled=false});
+});
+$("huyxong").addEventListener("click",function(){$("hopxong").close()});
+
+// ----- Danh sách cán bộ -----
+function veCb(){
+  var ul=$("dscb");ul.replaceChildren();
+  if(!canBo.length){ul.appendChild(el("li","rong","Chưa có cán bộ nào. Nhập họ tên ở dưới rồi bấm Thêm cán bộ."));return}
+  canBo.slice().sort(function(a,b){return xepVi(a.hoTen,b.hoTen)}).forEach(function(c){
+    var li=el("li"),trai=el("div");
+    trai.append(el("div","ten",c.hoTen+(c.chiHuy?" (chỉ huy duyệt)":"")+(c.nhapLieu?" (nhập liệu)":"")),el("div","thu",c.email||"chưa có email"));
+    var b=el("button","nho","Sửa");b.type="button";b.addEventListener("click",function(){dienCb(c)});
+    li.append(trai,b);ul.appendChild(li)})}
+function dienCb(c){
+  suaCb=c||null;choXoaCb=false;
+  $("td-cb").textContent=c?"Sửa cán bộ: họ và tên":"Thêm cán bộ: họ và tên";
+  $("cb-ten").value=c?c.hoTen:"";$("cb-email").value=c?c.email:"";$("cb-chihuy").checked=!!(c&&c.chiHuy);$("cb-nhaplieu").checked=!!(c&&c.nhapLieu);
+  $("luucb").textContent=c?"Lưu thay đổi":"Thêm cán bộ";$("luucb").disabled=false;
+  var x=$("xoacb");x.hidden=!c;x.disabled=false;x.textContent="Xoá cán bộ";$("loicb").textContent=""}
+$("nutcb").addEventListener("click",function(){kho.truocKhiGhi(function(){dienCb(null);veCb();$("hopcb").showModal()})});
+$("dongcb").addEventListener("click",function(){$("hopcb").close()});
+$("bieucb").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var d={id:suaCb?suaCb.id:"",hoTen:$("cb-ten").value.trim().replace(/\s+/g," "),email:$("cb-email").value.trim(),chiHuy:$("cb-chihuy").checked,nhapLieu:$("cb-nhaplieu").checked};
+  if(!d.hoTen){$("loicb").textContent="Nhập họ và tên.";$("cb-ten").focus();return}
+  if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){$("loicb").textContent="Email chưa đúng dạng, ví dụ ten@gmail.com.";$("cb-email").focus();return}
+  if(canBo.some(function(c){return c.id!==d.id&&c.hoTen.toLowerCase()===d.hoTen.toLowerCase()})){$("loicb").textContent="Đã có cán bộ tên này trong danh sách.";return}
+  $("luucb").disabled=true;$("loicb").textContent="Đang lưu…";
+  kho.luuCb(d).then(function(){dienCb(null)},function(e){$("loicb").textContent=kho.loi(e);$("luucb").disabled=false});
+});
+$("xoacb").addEventListener("click",function(){
+  if(!suaCb)return;
+  if(!choXoaCb){choXoaCb=true;$("xoacb").textContent="Bấm lần nữa để xoá hẳn";return}
+  $("xoacb").disabled=true;
+  kho.xoaCb(suaCb.id).then(function(){dienCb(null)},function(e){$("loicb").textContent=kho.loi(e);$("xoacb").disabled=false});
+});
+
+$("nguoi").addEventListener("change",ve);
+$("coquan").addEventListener("change",ve);
+$("hienxong").addEventListener("change",ve);
+$("tong").addEventListener("click",function(ev){var o=ev.target.closest(".o");if(!o)return;locK=locK===o.dataset.k?"":o.dataset.k;ve()});
+
+function soanTin(){
+  var nhom={qua:[],nay:[],sap:[]};
+  rows.forEach(function(r){var k=loai(r);if(k==="xong")return;var n=conNgay(r.han);
+    if(k==="qua"||k==="nay")nhom[k].push(r);else if(n!==null&&n<=7)nhom.sap.push(r)});
+  var xep=function(a,b){return (a.han||"").localeCompare(b.han||"")};
+  var dong=function(r,i){var n=conNgay(r.han),g=n<0?"quá "+(-n)+" ngày":(n===0?"hôm nay":"còn "+n+" ngày");
+    var goc=[r.soKyHieu?"số "+r.soKyHieu:"",r.coQuan].filter(Boolean).join(" của ");
+    return (i+1)+". "+(r.tieuDe||"")+(goc?" (văn bản "+goc+")":"")
+      +(r.viecPhaiLam?"\n   Việc phải làm: "+r.viecPhaiLam:"")
+      +"\n   Hạn: "+vn(r.han)+" ("+g+")"+(r.noiNhan?" · Gửi về: "+r.noiNhan:"")
+      +"\n   Thực hiện: "+(r.thucHien||"chưa giao")+" · Duyệt: "+(r.duyet||"chưa ghi")};
+  var t="NHẮC HẠN BÁO CÁO, ngày "+vn(isoHomNay())+"\n";
+  [["qua","ĐÃ QUÁ HẠN"],["nay","ĐẾN HẠN HÔM NAY"],["sap","SẮP ĐẾN HẠN (7 ngày tới)"]].forEach(function(g){
+    var a=nhom[g[0]].sort(xep);if(!a.length)return;
+    t+="\n"+g[1]+" ("+a.length+"):\n"+a.map(dong).join("\n")+"\n"});
+  if(!nhom.qua.length&&!nhom.nay.length&&!nhom.sap.length)t+="\nKhông có báo cáo nào quá hạn hoặc đến hạn trong 7 ngày tới.\n";
+  return t}
+$("nutnhac").addEventListener("click",function(){$("tin").value=soanTin();$("tt-chep").textContent="";$("hoptin").showModal()});
+$("dongtin").addEventListener("click",function(){$("hoptin").close()});
+$("cheptin").addEventListener("click",function(){
+  var ta=$("tin"),tt=$("tt-chep");
+  var xongChep=function(){tt.style.color="var(--xong)";tt.textContent="Đã chép. Mở nhóm Zalo rồi dán vào."};
+  var thuCong=function(){ta.focus();ta.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    if(ok)xongChep();else{tt.style.color="var(--mo)";tt.textContent="Đã bôi đen sẵn. Nhấn giữ vào chữ rồi chọn Sao chép."}};
+  try{navigator.clipboard.writeText(ta.value).then(xongChep,thuCong)}catch(e){thuCong()}
+});
+
+(function(){var d=new Date(),thu=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][d.getDay()];$("homnay").textContent=thu+", "+vn(isoHomNay())})();
+ve();
+
+// ----- Lịch công tác (đoạn này được ghep.py chèn vào giữa chung.js) -----
+var lich=[], suaLich=null, choXoaLich=false, tab="bc", lichDaMo=false;
+var TL=["noiDung","loai","ngay","gio","denNgay","diaDiem","nguoiDu","chuTri","chuanBi","ghiChu"];
+var OL={noiDung:"l-noidung",loai:"l-loai",ngay:"l-ngay",gio:"l-gio",denNgay:"l-denngay",diaDiem:"l-diadiem",nguoiDu:"l-nguoidu",chuTri:"l-chutri",chuanBi:"l-chuanbi",ghiChu:"l-ghichu"};
+var THU=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
+function congNgay(iso,n){var d=ngay(iso);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function thuCua(iso){var d=ngay(iso);return d?THU[d.getDay()]:""}
+function hetNgay(l){return l.denNgay&&l.denNgay>l.ngay?l.denNgay:l.ngay}
+function trongNgay(l,d){return l.ngay<=d&&hetNgay(l)>=d}
+function xepLich(a,b){return (a.ngay+(a.gio||"99")).localeCompare(b.ngay+(b.gio||"99"))}
+
+function veLich(){
+  var hn=isoHomNay(), mai=congNgay(hn,1), ds=$("dslich"), duocGhi=kho.duocGhi();
+  ds.replaceChildren();
+  var nhom=[
+    ["Hôm nay, "+thuCua(hn).toLowerCase()+" "+vn(hn),lich.filter(function(l){return trongNgay(l,hn)}),"nay"],
+    ["Ngày mai, "+thuCua(mai).toLowerCase()+" "+vn(mai),lich.filter(function(l){return trongNgay(l,mai)}),"sap"],
+    ["Sắp tới",lich.filter(function(l){return l.ngay>mai}),"con"]];
+  if($("hienqua").checked)nhom.push(["Đã qua",lich.filter(function(l){return hetNgay(l)<hn}).reverse(),"xong"]);
+  var co=0;
+  nhom.forEach(function(g){
+    if(!g[1].length)return;
+    co+=g[1].length;
+    ds.appendChild(el("li","nhomlich",g[0]+" ("+g[1].length+")"));
+    g[1].slice().sort(xepLich).forEach(function(l){
+      var li=el("li","vb");li.dataset.k=g[2];
+      var nhieuNgay=hetNgay(l)>l.ngay;
+      if(g[2]==="con"||g[2]==="xong"||nhieuNgay)li.appendChild(el("div","so",thuCua(l.ngay)+", "+vn(l.ngay)+(nhieuNgay?" đến "+vn(l.denNgay):"")));
+      var dau=el("div","dau-the");dau.append(el("h2","",(l.gio?l.gio+" · ":"")+(l.noiDung||"(chưa có nội dung)")),el("span","nhan",l.loai||"Lịch"));
+      li.appendChild(dau);
+      var o=[];
+      if(l.diaDiem)o.push(["Địa điểm",l.diaDiem]);
+      if(l.nguoiDu)o.push(["Người dự",l.nguoiDu]);
+      if(l.chuTri)o.push(["Chủ trì, đơn vị mời",l.chuTri]);
+      if(o.length){var dl=el("dl","ct");o.forEach(function(c){var d=el("div");d.append(el("dt","",c[0]),el("dd","",c[1]));dl.appendChild(d)});li.appendChild(dl)}
+      if(l.chuanBi)li.appendChild(el("p","viecpl","Chuẩn bị: "+l.chuanBi));
+      if(l.ghiChu)li.appendChild(el("p","ghichu","Ghi chú: "+l.ghiChu));
+      if(duocGhi!==false){
+        var v=el("div","viec"),b=el("button","nho","Sửa");b.type="button";
+        b.addEventListener("click",function(){kho.truocKhiGhi(function(){moLich(l)})});
+        v.appendChild(b);li.appendChild(v)}
+      ds.appendChild(li)})});
+  var tr=$("tronglich");
+  if(co){tr.hidden=true}
+  else{tr.hidden=false;
+    tr.textContent=!lichDaMo?"Cần nhập mã của đơn vị để xem lịch công tác. Bấm lại vào “Lịch công tác” để nhập mã.":(lich.length?"Không có lịch hôm nay, ngày mai và những ngày tới.":"Chưa có lịch nào. Bấm “+ Thêm lịch” để nhập.")}
+}
+
+function doiTab(t){
+  tab=t;
+  $("khu-bc").hidden=t!=="bc";$("khu-lich").hidden=t!=="lich";
+  $("tab-bc").setAttribute("aria-pressed",String(t==="bc"));$("tab-lich").setAttribute("aria-pressed",String(t==="lich"));
+  $("nutthem").textContent=t==="lich"?"+ Thêm lịch":"+ Thêm văn bản";
+  if(t==="lich"){if(!lichDaMo)kho.moLich(function(){lichDaMo=true;veLich()});veLich()}
+}
+$("tab-bc").addEventListener("click",function(){doiTab("bc")});
+$("tab-lich").addEventListener("click",function(){doiTab("lich")});
+$("hienqua").addEventListener("change",veLich);
+
+function moLich(l){
+  suaLich=l||null;choXoaLich=false;
+  $("tdlich").textContent=l?"Sửa lịch":"Thêm lịch";
+  napGoiY("dscbten",tenCb(false));
+  napGoiY("dsdiadiem",(function(){var m={};lich.forEach(function(x){if(x.diaDiem)m[x.diaDiem]=1});return Object.keys(m).sort(xepVi)})());
+  TL.forEach(function(t){$(OL[t]).value=l?chu(l[t]):""});
+  if(!l){$("l-ngay").value=isoHomNay();$("l-loai").value="Họp"}
+  $("loilich").textContent="";$("luulich").disabled=false;
+  var x=$("xoalich");x.hidden=!l;x.disabled=false;x.textContent="Xoá lịch";
+  $("hoplich").showModal();$("hoplich").scrollTop=0;
+}
+$("bieulich").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  var d={id:suaLich?suaLich.id:""};
+  TL.forEach(function(t){d[t]=$(OL[t]).value.trim()});
+  if(!d.noiDung){$("loilich").textContent="Nhập nội dung lịch.";$("l-noidung").focus();return}
+  if(!d.ngay){$("loilich").textContent="Chọn ngày.";$("l-ngay").focus();return}
+  if(d.denNgay&&d.denNgay<d.ngay){$("loilich").textContent="“Đến ngày” đang sớm hơn ngày bắt đầu. Kiểm tra lại hai ngày.";return}
+  $("luulich").disabled=true;$("loilich").textContent="Đang lưu…";
+  kho.luuLich(d).then(function(){$("hoplich").close()},function(e){$("loilich").textContent=kho.loi(e);$("luulich").disabled=false});
+});
+$("huylich").addEventListener("click",function(){$("hoplich").close()});
+$("xoalich").addEventListener("click",function(){
+  if(!suaLich)return;
+  if(!choXoaLich){choXoaLich=true;$("xoalich").textContent="Bấm lần nữa để xoá hẳn";return}
+  $("xoalich").disabled=true;
+  kho.xoaLich(suaLich.id).then(function(){$("hoplich").close()},function(e){$("loilich").textContent=kho.loi(e);$("xoalich").disabled=false});
+});
+
+function soanLich(){
+  var hn=isoHomNay(), mai=congNgay(hn,1);
+  var dong=function(l){
+    return "- "+(l.gio?l.gio+": ":"")+l.noiDung+(l.loai&&l.loai!=="Khác"?" ("+l.loai.toLowerCase()+")":"")
+      +(l.diaDiem?", tại "+l.diaDiem:"")+(l.chuTri?"; chủ trì, đơn vị mời: "+l.chuTri:"")+(l.nguoiDu?"; thành phần dự: "+l.nguoiDu:"")
+      +(hetNgay(l)>l.ngay?"; từ "+vn(l.ngay)+" đến "+vn(l.denNgay):"")
+      +(l.chuanBi?"\n  Chuẩn bị: "+l.chuanBi:"")};
+  var khoi=function(ten,d){var a=lich.filter(function(l){return trongNgay(l,d)}).sort(xepLich);
+    return "\n"+ten+" ("+thuCua(d).toLowerCase()+", "+vn(d)+"):\n"+(a.length?a.map(dong).join("\n"):"- Không có lịch.")+"\n"};
+  return "Kính báo cáo đồng chí lịch công tác:\n"+khoi("HÔM NAY",hn)+khoi("NGÀY MAI",mai)}
+$("nuttinlich").addEventListener("click",function(){$("tin").value=soanLich();$("tt-chep").textContent="";$("hoptin").showModal()});
+
+
+var hen=setTimeout(function(){if(!baoCoDinh)bao(daTai?"Danh sách có thể chưa mới nhất, đang chờ kết nối.":"Chưa tải được danh sách. Kiểm tra mạng; trang sẽ tự hiện khi kết nối lại.")},10000);
+kho.batDau({
+  // ds: danh sách mới; chac = true khi nơi lưu đã trả lời đầy đủ
+  ds:function(a,chac){
+    rows=(Array.isArray(a)?a:[]).map(function(x){var r={id:chu(x.id),xong:x.xong===true};TRUONG.forEach(function(t){r[t]=chu(x[t])});return r});
+    if(chac){clearTimeout(hen);daTai=true;if(!baoCoDinh)bao("")}else if(rows.length)daTai=true;
+    ve()},
+  bao:function(msg,coDinh){clearTimeout(hen);if(coDinh)daTai=true;bao(msg,coDinh);ve()},
+  // cb: danh sách cán bộ mới
+  cb:function(a){
+    canBo=(Array.isArray(a)?a:[]).map(function(x){return {id:chu(x.id),hoTen:chu(x.hoTen),email:chu(x.email),chiHuy:x.chiHuy===true,nhapLieu:x.nhapLieu===true}}).filter(function(c){return c.hoTen});
+    veCb();
+    if($("hopvb").open){napNguoi($("f-th"),tenCb(false));napNguoi($("f-duyet"),tenCb(true));$("goiycb").hidden=canBo.length>0}},
+  // lich: danh sách lịch công tác mới
+  lich:function(a){
+    lich=(Array.isArray(a)?a:[]).map(function(x){var l={id:chu(x.id)};TL.forEach(function(t){l[t]=chu(x[t])});return l}).filter(function(l){return l.ngay});
+    veLich()},
+  veLai:function(){ve();veLich()}
+});
+})();
+</script>
+</body>
+</html>
