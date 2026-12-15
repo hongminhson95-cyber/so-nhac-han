@@ -521,7 +521,7 @@ return {
   duocGhi:function(){return !!(toi&&toi.nhapLieu)},
   duocXoa:function(){return !!(toi&&toi.quanTri)},
   duocDanhDau:function(r){return !!toi&&(toi.nhapLieu||!r||r.thucHien===toi.hoTen||r.duyet===toi.hoTen)},
-  coNk:function(){return !!toi},
+  coNk:function(){return !!(toi&&toi.nk)},
   nkGoi:function(){return goi.apply(null,[arguments[0],phien].concat(Array.prototype.slice.call(arguments,1)))},
   coLich:function(){return !!(toi&&(toi.nhapLieu||toi.xemHet))},
   chuaCoGi:function(){return toi?(toi.nhapLieu?"":toi.xemHet?"Chưa có văn bản nào được nhập.":"Đồng chí chưa có văn bản nào được giao."):"Đăng nhập để xem văn bản được giao."},
