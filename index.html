@@ -344,7 +344,7 @@ function raNgoai(){quenPhien();c.ds([],true);c.cb([]);c.lich([]);veToi();c.veLai
 
 function loi(e){
   if(co(e,"CHUA_DANG_NHAP")){raNgoai();return "Phiên đăng nhập đã hết. Đăng nhập lại rồi làm lại thao tác."}
-  if(co(e,"KHONG_QUYEN"))return "Tài khoản của đồng chí không được làm thao tác này. Sửa và xoá do người quản trị sổ thực hiện.";
+  if(co(e,"KHONG_QUYEN"))return "Tài khoản của đồng chí không được làm thao tác này. Xoá và quản lý danh sách cán bộ do người quản trị sổ thực hiện.";
   if(co(e,"THIEU_HAM"))return "Phần Code.gs trên Google chưa phải bản mới. Dán lại file Code.gs mới nhất, rồi vào Triển khai → Quản lý triển khai → Chỉnh sửa → Phiên bản mới.";
   if(co(e,"TRUNG_EMAIL"))return "Email này đã thuộc về một cán bộ khác trong danh sách.";
   if(co(e,"TRUNG_TEN"))return "Đã có cán bộ tên này trong danh sách.";
@@ -449,8 +449,8 @@ $("bieudn2").addEventListener("submit",function(ev){
 
 return {
   duocGhi:function(){return !!(toi&&toi.nhapLieu)},
-  duocSua:function(){return !!(toi&&toi.quanTri)},
-  duocDanhDau:function(r){return !!toi&&(toi.quanTri||!r||r.thucHien===toi.hoTen||r.duyet===toi.hoTen)},
+  duocXoa:function(){return !!(toi&&toi.quanTri)},
+  duocDanhDau:function(r){return !!toi&&(toi.nhapLieu||!r||r.thucHien===toi.hoTen||r.duyet===toi.hoTen)},
   coLich:function(){return !!(toi&&(toi.nhapLieu||toi.xemHet))},
   chuaCoGi:function(){return toi?(toi.nhapLieu?"":toi.xemHet?"Chưa có văn bản nào được nhập.":"Đồng chí chưa có văn bản nào được giao."):"Đăng nhập để xem văn bản được giao."},
   truocKhiGhi:function(viec){if(toi)viec();else moDangNhap()},
@@ -517,7 +517,7 @@ function ve(){
   napGoiY("dscq",khacNhau(function(r){return [r.coQuan]}));
   napGoiY("dsnoinhan",khacNhau(function(r){return [r.noiNhan]}));
 
-  var hienXong=$("hienxong").checked, ng=$("nguoi").value, cq=$("coquan").value, duocGhi=kho.duocGhi(), duocSua=kho.duocSua?kho.duocSua():duocGhi!==false;
+  var hienXong=$("hienxong").checked, ng=$("nguoi").value, cq=$("coquan").value, duocGhi=kho.duocGhi(), duocSua=duocGhi!==false;
   var xem=rows.filter(function(r){
     var k=loai(r);
     if(k==="xong"&&!hienXong)return false;
@@ -552,7 +552,7 @@ function ve(){
         if(!r.xong){moXong(r);return}
         b1.disabled=true;kho.xong(r.id,false,"","").catch(function(e){b1.disabled=false;bao(kho.loi(e))})})});
       var b2=el("button","nho","Sửa");b2.type="button";b2.addEventListener("click",function(){kho.truocKhiGhi(function(){moHop(r)})});
-      if(danhDau||!kho.duocSua)v.appendChild(b1);if(duocSua)v.appendChild(b2);li.appendChild(v);
+      v.appendChild(b1);if(duocSua)v.appendChild(b2);li.appendChild(v);
     }
     ds.appendChild(li)});
   var tr=$("trong");
@@ -560,7 +560,7 @@ function ve(){
   else{tr.hidden=false;
     tr.textContent=!daTai?"Đang tải danh sách…":(rows.length?"Không có văn bản nào khớp bộ lọc đang chọn.":(duocGhi===false?((kho.chuaCoGi&&kho.chuaCoGi())||"Chưa có văn bản nào được nhập."):"Chưa có văn bản nào. Bấm “+ Thêm văn bản” để nhập văn bản đầu tiên."))}
   $("nutthem").hidden=!daTai||duocGhi===false;
-  $("nutcb").hidden=!daTai||!duocSua;
+  $("nutcb").hidden=!daTai||!duocSua||(kho.duocXoa&&!kho.duocXoa());
   var coLich=kho.coLich?kho.coLich():true;
   document.querySelector(".tab").hidden=!coLich;
   if(!coLich&&tab==="lich")doiTab("bc");
@@ -577,7 +577,7 @@ function moHop(r){
   if(!r)$("f-nhan").value=isoHomNay();
   $("khoixong").hidden=!(r&&r.xong);
   $("loi").textContent="";$("nutluu").disabled=false;
-  var x=$("nutxoa");x.hidden=!r;x.disabled=false;x.textContent="Xoá văn bản";
+  var x=$("nutxoa");x.hidden=!r||(kho.duocXoa&&!kho.duocXoa());x.disabled=false;x.textContent="Xoá văn bản";
   $("hopvb").showModal();$("hopvb").scrollTop=0;
 }
 
@@ -691,7 +691,7 @@ function trongNgay(l,d){return l.ngay<=d&&hetNgay(l)>=d}
 function xepLich(a,b){return (a.ngay+(a.gio||"99")).localeCompare(b.ngay+(b.gio||"99"))}
 
 function veLich(){
-  var hn=isoHomNay(), mai=congNgay(hn,1), ds=$("dslich"), duocGhi=kho.duocSua?kho.duocSua():kho.duocGhi();
+  var hn=isoHomNay(), mai=congNgay(hn,1), ds=$("dslich"), duocGhi=kho.duocGhi();
   ds.replaceChildren();
   var nhom=[
     ["Hôm nay, "+thuCua(hn).toLowerCase()+" "+vn(hn),lich.filter(function(l){return trongNgay(l,hn)}),"nay"],
@@ -746,7 +746,7 @@ function moLich(l){
   TL.forEach(function(t){$(OL[t]).value=l?chu(l[t]):""});
   if(!l){$("l-ngay").value=isoHomNay();$("l-loai").value="Họp"}
   $("loilich").textContent="";$("luulich").disabled=false;
-  var x=$("xoalich");x.hidden=!l;x.disabled=false;x.textContent="Xoá lịch";
+  var x=$("xoalich");x.hidden=!l||(kho.duocXoa&&!kho.duocXoa());x.disabled=false;x.textContent="Xoá lịch";
   $("hoplich").showModal();$("hoplich").scrollTop=0;
 }
 $("bieulich").addEventListener("submit",function(ev){
