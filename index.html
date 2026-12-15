@@ -77,7 +77,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .khu[hidden]{display:none}
 form[hidden],.tab[hidden]{display:none}
 .toi{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem;width:100%;justify-content:flex-end}
-.tab{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tab{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.tab button[hidden],.truong[hidden],.hai[hidden],.nkds[hidden]{display:none}
+.loi.tot{color:var(--con)}
+.o-nk #nutthem{display:none}
+.nkf{background:var(--the);border:1px solid var(--ke);border-radius:12px;padding:14px}
+.nkf h3{font-family:var(--f-tieu);margin:0;font-size:1.1rem}
+.nkngay{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.nkngay[hidden]{display:none}
+.nkngay button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.nkngay button[aria-pressed="true"]{background:var(--muc);color:var(--giay);border-color:var(--muc);font-weight:600}
+.nkphu{font-size:.72rem;font-weight:400;opacity:.85}
+.nkds{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.nkds li{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;background:var(--the);border:1px solid var(--ke);border-left:4px solid var(--con);border-radius:8px;padding:8px 10px;font-size:.92rem}
+.nkds li b{min-width:7.5em}
+.nkds li span{flex:1 1 12em;overflow-wrap:anywhere}
+.nkds li.nkthieu{border-left-color:var(--qua)} .nkds li.nkthieu span{color:var(--qua);font-weight:600}
+.nkds li.nkcho{border-left-color:var(--nay)} .nkds li.nkcho span{color:var(--nay)}
+.loc input[type="date"]{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--ke);background:var(--the);color:var(--muc);min-height:40px;max-width:100%}
+.bangcuon{overflow-x:auto}
+#nk-bang{border-collapse:collapse;width:100%;font-size:.9rem}
+#nk-bang th,#nk-bang td{border-bottom:1px solid var(--ke);padding:6px 8px;text-align:left}
+#nk-bang th{font-size:.8rem;color:var(--mo);font-weight:600}
+#nk-bang .so{text-align:right;font-variant-numeric:tabular-nums}
+#nk-bang .nkdo{color:var(--qua);font-weight:700} #nk-bang .nkvang{color:var(--nay);font-weight:700}
+#nk-bang .nkct td{font-size:.8rem;color:var(--mo);padding-top:0}
+.nkchu{margin:0;font-size:.85rem;color:var(--mo)}
 .tab button[aria-pressed="true"]{background:var(--muc);color:var(--giay);border-color:var(--muc);font-weight:600}
 .nhomlich{font-family:var(--f-tieu);font-size:1rem;margin-top:6px}
 .vb{background:var(--the);border:1px solid var(--ke);border-left:6px solid var(--con);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
@@ -140,6 +165,7 @@ form{display:flex;flex-direction:column;gap:12px}
   <div class="tab" role="group" aria-label="Chọn phần">
     <button type="button" id="tab-bc" aria-pressed="true">Hạn báo cáo</button>
     <button type="button" id="tab-lich" aria-pressed="false">Lịch công tác</button>
+    <button type="button" id="tab-nk" aria-pressed="false" hidden>Nhật ký ngày</button>
   </div>
 
   <div class="khu" id="khu-bc">
@@ -172,6 +198,50 @@ form{display:flex;flex-direction:column;gap:12px}
     </div>
     <ul id="dslich"></ul>
     <div class="trong" id="tronglich" hidden></div>
+  </div>
+
+  <div class="khu" id="khu-nk" hidden>
+    <p class="goiy">Chỉ ghi ở mức chung: trực, xuống địa bàn ấp nào, họp ở đâu. Không ghi tên đối tượng, vụ việc, kế hoạch nghiệp vụ.</p>
+    <form id="fnk" class="nkf">
+      <h3 id="nk-td">Khai nhật ký của tôi</h3>
+      <div class="nkngay" id="nk-ngay" role="group" aria-label="Chọn ngày khai"></div>
+      <div class="truong" id="nk-ho-o" hidden><label for="nk-ngaykhac">Ngày khai hộ</label><input type="date" id="nk-ngaykhac"></div>
+      <div class="hai">
+        <div class="truong"><label for="nk-sang">Buổi sáng</label><select id="nk-sang"></select></div>
+        <div class="truong"><label for="nk-sangnd">Đi đâu, làm gì</label><input id="nk-sangnd" maxlength="200" autocomplete="off"></div>
+      </div>
+      <label class="chon" for="nk-giong"><input type="checkbox" id="nk-giong" checked> Buổi chiều giống buổi sáng</label>
+      <div class="hai" id="nk-chieu-o" hidden>
+        <div class="truong"><label for="nk-chieu">Buổi chiều</label><select id="nk-chieu"></select></div>
+        <div class="truong"><label for="nk-chieund">Đi đâu, làm gì</label><input id="nk-chieund" maxlength="200" autocomplete="off"></div>
+      </div>
+      <div class="truong"><label for="nk-den">Đến ngày (chỉ điền khi khai cả đợt nghỉ phép, tập huấn, công tác nhiều ngày)</label><input type="date" id="nk-den"></div>
+      <p class="loi" id="nk-loi" role="status"></p>
+      <div class="nut"><button type="button" class="nho" id="nk-huyho" hidden>Thôi khai hộ</button><button type="submit" class="chinh" id="nk-luu">Lưu nhật ký</button></div>
+    </form>
+    <h3 class="nhomlich" id="nk-cua-td">Nhật ký của tôi, 7 ngày gần đây</h3>
+    <ul id="nk-cua" class="nkds"></ul>
+    <div class="khu" id="nk-xem" hidden>
+      <h3 class="nhomlich">Cả đơn vị</h3>
+      <div class="loc"><label for="nk-xemngay">Ngày</label><input type="date" id="nk-xemngay"><span class="nkchu" id="nk-dem" role="status"></span></div>
+      <ul id="nk-dv" class="nkds"></ul>
+      <h3 class="nhomlich">Thống kê xét thi đua</h3>
+      <div class="loc">
+        <button type="button" class="nho" id="nk-tk-thang">Tháng này</button><button type="button" class="nho" id="nk-tk-truoc">Tháng trước</button><button type="button" class="nho" id="nk-tk-quy">Quý này</button>
+        <label for="nk-tu">Từ</label><input type="date" id="nk-tu"><label for="nk-tkden">đến</label><input type="date" id="nk-tkden">
+        <button type="button" class="nho" id="nk-tk-xem">Xem</button>
+      </div>
+      <p class="nkchu" id="nk-tkchu" role="status"></p>
+      <div class="bangcuon"><table id="nk-bang"></table></div>
+      <div class="loc"><button type="button" class="nho" id="nk-chep">Soạn bảng thống kê để chép</button></div>
+      <div class="khu" id="nk-nghi-o" hidden>
+        <h3 class="nhomlich">Ngày nghỉ của đơn vị</h3>
+        <p class="nkchu">Thứ bảy, chủ nhật và 1/1, 30/4, 1/5, 2/9 đã tự trừ. Tết và ngày nghỉ bù thì đánh dấu ở đây để không tính thiếu.</p>
+        <div class="loc"><label for="nk-nghingay">Ngày nghỉ</label><input type="date" id="nk-nghingay"><button type="button" class="nho" id="nk-nghithem">Đánh dấu ngày nghỉ</button></div>
+        <p class="loi" id="nk-nghiloi" role="status"></p>
+        <ul id="nk-nghids" class="nkds"></ul>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -451,6 +521,8 @@ return {
   duocGhi:function(){return !!(toi&&toi.nhapLieu)},
   duocXoa:function(){return !!(toi&&toi.quanTri)},
   duocDanhDau:function(r){return !!toi&&(toi.nhapLieu||!r||r.thucHien===toi.hoTen||r.duyet===toi.hoTen)},
+  coNk:function(){return !!toi},
+  nkGoi:function(){return goi.apply(null,[arguments[0],phien].concat(Array.prototype.slice.call(arguments,1)))},
   coLich:function(){return !!(toi&&(toi.nhapLieu||toi.xemHet))},
   chuaCoGi:function(){return toi?(toi.nhapLieu?"":toi.xemHet?"Chưa có văn bản nào được nhập.":"Đồng chí chưa có văn bản nào được giao."):"Đăng nhập để xem văn bản được giao."},
   truocKhiGhi:function(viec){if(toi)viec();else moDangNhap()},
@@ -559,10 +631,11 @@ function ve(){
   if(xem.length){tr.hidden=true}
   else{tr.hidden=false;
     tr.textContent=!daTai?"Đang tải danh sách…":(rows.length?"Không có văn bản nào khớp bộ lọc đang chọn.":(duocGhi===false?((kho.chuaCoGi&&kho.chuaCoGi())||"Chưa có văn bản nào được nhập."):"Chưa có văn bản nào. Bấm “+ Thêm văn bản” để nhập văn bản đầu tiên."))}
-  $("nutthem").hidden=!daTai||duocGhi===false;
+  $("nutthem").hidden=!daTai||duocGhi===false;nkVeTab();
   $("nutcb").hidden=!daTai||!duocSua||(kho.duocXoa&&!kho.duocXoa());
   var coLich=kho.coLich?kho.coLich():true;
-  document.querySelector(".tab").hidden=!coLich;
+  $("tab-lich").hidden=!coLich;
+  document.querySelector(".tab").hidden=!coLich&&!(kho.coNk&&kho.coNk());
   if(!coLich&&tab==="lich")doiTab("bc");
 }
 
@@ -729,9 +802,11 @@ function veLich(){
 
 function doiTab(t){
   tab=t;
-  $("khu-bc").hidden=t!=="bc";$("khu-lich").hidden=t!=="lich";
+  $("khu-bc").hidden=t!=="bc";$("khu-lich").hidden=t!=="lich";$("khu-nk").hidden=t!=="nk";
+  $("tab-nk").setAttribute("aria-pressed",String(t==="nk"));document.body.classList.toggle("o-nk",t==="nk");
   $("tab-bc").setAttribute("aria-pressed",String(t==="bc"));$("tab-lich").setAttribute("aria-pressed",String(t==="lich"));
   $("nutthem").textContent=t==="lich"?"+ Thêm lịch":"+ Thêm văn bản";
+  if(t==="nk")moNk();
   if(t==="lich"){if(!lichDaMo)kho.moLich(function(){lichDaMo=true;veLich()});veLich()}
 }
 $("tab-bc").addEventListener("click",function(){doiTab("bc")});
@@ -778,6 +853,153 @@ function soanLich(){
     return "\n"+ten+" ("+thuCua(d).toLowerCase()+", "+vn(d)+"):\n"+(a.length?a.map(dong).join("\n"):"- Không có lịch.")+"\n"};
   return "Kính báo cáo đồng chí lịch công tác:\n"+khoi("HÔM NAY",hn)+khoi("NGÀY MAI",mai)}
 $("nuttinlich").addEventListener("click",function(){$("tin").value=soanLich();$("tt-chep").textContent="";$("hoptin").showModal()});
+
+// ----- Nhật ký công tác hằng ngày (đoạn này được ghep.py chèn vào giữa chung.js) -----
+var nkTt=null, nkChon="", nkHo=null, nkDv=null, nkTk=null, nkDaNap="";
+function nkGoi(){return kho.nkGoi.apply(kho,arguments)}
+function nkLoi(e){var t=String(e&&e.message||e||"");
+  if(t.indexOf("NK_NGOAI_HAN")>=0)return "Ngày này đã quá hạn khai (chỉ khai bù được "+(nkTt?nkTt.khaiBu:1)+" ngày, khai trước tối đa "+(nkTt?nkTt.khaiTruoc:31)+" ngày). Báo người quản trị sổ khai hộ.";
+  return kho.loi(e)}
+function nkNgan(iso){return vn(iso).slice(0,5)}
+function nkNgayLam(iso){var d=ngay(iso).getDay();return d!==0&&d!==6&&["01-01","04-30","05-01","09-02"].indexOf(iso.slice(5))<0&&(!nkTt||nkTt.nghi.indexOf(iso)<0)}
+function nkCua(iso){return nkTt?nkTt.cua.filter(function(r){return r.ngay===iso})[0]:null}
+function nkDong(r){
+  var a=r.sang+(r.sangNd?": "+r.sangNd:""), b=r.chieu+(r.chieuNd?": "+r.chieuNd:"");
+  return a===b?"Cả ngày: "+a:"Sáng: "+a+" · Chiều: "+b}
+function nkDuoi(r){return (r.tre?" (khai trễ)":"")+(r.nguoiGhi?" ("+r.nguoiGhi+" khai hộ)":"")}
+
+function moNk(){
+  if(nkTt)veNk();
+  nkGoi("nkCuaToi").then(nhanNk,function(e){$("nk-loi").textContent=nkLoi(e)})}
+function nhanNk(r){
+  var dau=!nkTt;nkTt=r;
+  if(dau||!nkChon)nkChon=r.homNay;
+  if(dau){
+    [$("nk-sang"),$("nk-chieu")].forEach(function(s){s.replaceChildren();r.loai.forEach(function(t){s.add(new Option(t,t))})});
+    $("nk-xemngay").value=r.homNay;nkKhoang("thang")}
+  veNk();
+  if(r.xem){taiNkDv();taiNkTk()}}
+
+function nkNapO(){ // điền sẵn ô nhập theo ngày đang chọn (nếu ngày đó đã khai)
+  var khoa=(nkHo?nkHo.email:"toi")+"|"+nkChon;
+  if(khoa===nkDaNap)return;nkDaNap=khoa;
+  var r=nkHo?null:nkCua(nkChon);
+  $("nk-sang").value=r?r.sang:nkTt.loai[0];$("nk-sangnd").value=r?r.sangNd:"";
+  $("nk-chieu").value=r?r.chieu:nkTt.loai[0];$("nk-chieund").value=r?r.chieuNd:"";
+  var giong=!r||(r.sang===r.chieu&&r.sangNd===r.chieuNd);
+  $("nk-giong").checked=giong;$("nk-chieu-o").hidden=giong;$("nk-den").value=""}
+
+function veNk(){
+  if(!nkTt)return;
+  var hn=nkTt.homNay, o=$("nk-ngay");o.replaceChildren();
+  $("nk-td").textContent=nkHo?"Khai hộ: "+nkHo.hoTen:"Khai nhật ký của tôi";
+  var khai=nkTt.khai||!!nkHo;$("fnk").hidden=!khai;$("nk-cua").hidden=!nkTt.khai;$("nk-cua-td").hidden=!nkTt.khai;
+  $("nk-ho-o").hidden=!nkHo;$("nk-huyho").hidden=!nkHo;o.hidden=!!nkHo;
+  for(var i=-nkTt.khaiBu;i<=1;i++){(function(g,i){
+    var ten=i===0?"Hôm nay":i===1?"Ngày mai":i===-1?"Hôm qua":thuCua(g);
+    var b=el("button","nho",ten+" "+nkNgan(g));b.type="button";b.setAttribute("aria-pressed",String(g===nkChon));
+    b.appendChild(el("span","nkphu",nkCua(g)?"đã khai":(i<0?"chưa khai, khai bù sẽ ghi trễ":"chưa khai")));
+    b.addEventListener("click",function(){nkChon=g;$("nk-loi").classList.remove("tot");$("nk-loi").textContent="";veNk()});
+    o.appendChild(b)})(congNgay(hn,i),i)}
+  nkNapO();
+  // 7 ngày gần đây của tôi + những ngày đã khai trước
+  var ul=$("nk-cua");ul.replaceChildren();
+  for(var j=NK_NHIN_LAI;j>=-nkTt.khaiTruoc;j--){
+    var g=congNgay(hn,-j), r=nkCua(g);
+    if(j<0&&!r)continue;
+    if(!r&&(!nkNgayLam(g)||g<nkTt.batDau))continue;
+    var li=el("li",r?"":(g<hn?"nkthieu":"nkcho"));
+    li.appendChild(el("b","",thuCua(g)+" "+nkNgan(g)));
+    li.appendChild(el("span","",r?nkDong(r)+nkDuoi(r):(g<hn?"Chưa khai":"Hôm nay chưa khai")));
+    ul.appendChild(li)}
+  $("nk-xem").hidden=!nkTt.xem;
+  $("nk-nghi-o").hidden=!nkTt.quanTri;
+  var nd=$("nk-nghids");nd.replaceChildren();
+  nkTt.nghi.filter(function(g){return g>=congNgay(hn,-31)}).forEach(function(g){
+    var li=el("li"),b=el("button","nho","Bỏ");b.type="button";
+    b.addEventListener("click",function(){nkGoi("nkDatNghi",g,false).then(function(a){nkTt.nghi=a;veNk();taiNkTk();taiNkDv()},function(e){$("nk-nghiloi").textContent=nkLoi(e)})});
+    li.append(el("span","",thuCua(g)+" "+vn(g)),b);nd.appendChild(li)})}
+var NK_NHIN_LAI=7;
+
+$("nk-giong").addEventListener("change",function(){$("nk-chieu-o").hidden=this.checked});
+$("nk-huyho").addEventListener("click",function(){nkHo=null;nkDaNap="";$("nk-loi").textContent="";veNk()});
+$("fnk").addEventListener("submit",function(ev){
+  ev.preventDefault();
+  if(!nkTt)return;
+  var giong=$("nk-giong").checked;
+  var d={ngay:nkHo?$("nk-ngaykhac").value:nkChon,sang:$("nk-sang").value,sangNd:$("nk-sangnd").value.trim(),
+    chieu:giong?$("nk-sang").value:$("nk-chieu").value,chieuNd:giong?$("nk-sangnd").value.trim():$("nk-chieund").value.trim(),denNgay:$("nk-den").value||""};
+  if(nkHo)d.email=nkHo.email;
+  if(!d.ngay){$("nk-loi").textContent="Chọn ngày cần khai.";return}
+  if(d.denNgay&&d.denNgay<d.ngay){$("nk-loi").textContent="“Đến ngày” phải sau ngày bắt đầu.";return}
+  $("nk-luu").disabled=true;$("nk-loi").classList.remove("tot");$("nk-loi").textContent="Đang lưu…";
+  nkGoi("nkLuu",d).then(function(r){
+    $("nk-luu").disabled=false;nkTt=r;nkHo=null;nkDaNap="";
+    $("nk-loi").classList.add("tot");$("nk-loi").textContent="Đã lưu nhật ký "+(d.denNgay&&d.denNgay>d.ngay?"từ "+nkNgan(d.ngay)+" đến "+nkNgan(d.denNgay):"ngày "+nkNgan(d.ngay))+".";
+    veNk();if(r.xem){taiNkDv();taiNkTk()}
+  },function(e){$("nk-luu").disabled=false;$("nk-loi").textContent=nkLoi(e)})});
+
+// Cả đơn vị trong một ngày
+function taiNkDv(){
+  var g=$("nk-xemngay").value||nkTt.homNay;
+  nkGoi("nkNgay",g).then(function(r){nkDv=r;veNkDv()},function(e){$("nk-dem").textContent=nkLoi(e)})}
+function veNkDv(){
+  var ul=$("nk-dv");ul.replaceChildren();if(!nkDv)return;
+  var co=nkDv.ds.filter(function(p){return p.co}).length;
+  $("nk-dem").textContent=thuCua(nkDv.ngay)+": đã khai "+co+"/"+nkDv.ds.length+(nkDv.ngayLam?"":" (ngày nghỉ, không tính thiếu)");
+  nkDv.ds.slice().sort(function(a,b){return (a.co-b.co)||xepVi(a.hoTen,b.hoTen)}).forEach(function(p){
+    var li=el("li",p.co?"":(nkDv.ngayLam?(nkDv.ngay<nkTt.homNay?"nkthieu":"nkcho"):""));
+    li.appendChild(el("b","",p.hoTen));
+    li.appendChild(el("span","",p.co?nkDong(p)+nkDuoi(p):"Chưa khai"));
+    if(nkTt.quanTri&&p.email){var b=el("button","nho",p.co?"Sửa hộ":"Khai hộ");b.type="button";
+      b.addEventListener("click",function(){nkHo={email:p.email,hoTen:p.hoTen};nkDaNap="";$("nk-ngaykhac").value=nkDv.ngay;$("nk-loi").textContent="";veNk();
+        if(p.co){$("nk-sang").value=p.sang;$("nk-sangnd").value=p.sangNd;$("nk-chieu").value=p.chieu;$("nk-chieund").value=p.chieuNd;
+          var gi=p.sang===p.chieu&&p.sangNd===p.chieuNd;$("nk-giong").checked=gi;$("nk-chieu-o").hidden=gi}
+        $("fnk").scrollIntoView({block:"start"});$("nk-sang").focus()});
+      li.appendChild(b)}
+    ul.appendChild(li)})}
+$("nk-xemngay").addEventListener("change",taiNkDv);
+
+// Thống kê để xét thi đua
+function nkIso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nkKhoang(k){
+  var d=ngay(nkTt?nkTt.homNay:isoHomNay()), y=d.getFullYear(), m=d.getMonth(), tu, den=d;
+  if(k==="truoc"){tu=new Date(y,m-1,1);den=new Date(y,m,0)}
+  else if(k==="quy")tu=new Date(y,m-m%3,1);
+  else tu=new Date(y,m,1);
+  $("nk-tu").value=nkIso(tu);$("nk-tkden").value=nkIso(den)}
+function taiNkTk(){
+  var a=$("nk-tu").value,b=$("nk-tkden").value;
+  if(!a||!b||b<a){$("nk-tkchu").textContent="Chọn đủ ngày bắt đầu và ngày kết thúc.";return}
+  nkGoi("nkThongKe",a,b).then(function(r){nkTk=r;veNkTk()},function(e){$("nk-tkchu").textContent=nkLoi(e)})}
+function veNkTk(){
+  var tb=$("nk-bang");tb.replaceChildren();if(!nkTk)return;
+  $("nk-tkchu").textContent=nkTk.den<nkTk.tu?"Khoảng này nằm trước ngày bắt đầu dùng nhật ký ("+vn(nkTk.batDau)+"), chưa có số liệu."
+    :"Từ "+vn(nkTk.tu)+" đến "+vn(nkTk.den)+": "+nkTk.soNgayLam+" ngày làm việc. Bắt đầu tính từ "+vn(nkTk.batDau)+". Hôm nay chưa hết ngày nên chưa tính thiếu.";
+  var dau=el("tr");["Cán bộ","Phải khai","Đúng hạn","Khai trễ","Thiếu"].forEach(function(t){dau.appendChild(el("th","",t))});tb.appendChild(dau);
+  nkTk.ds.slice().sort(function(a,b){return (b.thieu-a.thieu)||(b.tre-a.tre)||xepVi(a.hoTen,b.hoTen)}).forEach(function(p){
+    var tr=el("tr");tr.appendChild(el("td","",p.hoTen));
+    [p.phai,p.dung,p.tre,p.thieu].forEach(function(v,i){tr.appendChild(el("td",i===3&&v?"so nkdo":i===2&&v?"so nkvang":"so",String(v)))});
+    tb.appendChild(tr);
+    if(p.thieu||p.tre){var t2=el("tr","nkct"),td=el("td","",(p.thieu?"Thiếu: "+p.ngayThieu.map(nkNgan).join(", "):"")+(p.thieu&&p.tre?" · ":"")+(p.tre?"Khai trễ: "+p.ngayTre.map(nkNgan).join(", "):""));
+      td.colSpan=5;t2.appendChild(td);tb.appendChild(t2)}})}
+[["nk-tk-thang","thang"],["nk-tk-truoc","truoc"],["nk-tk-quy","quy"]].forEach(function(x){$(x[0]).addEventListener("click",function(){nkKhoang(x[1]);taiNkTk()})});
+$("nk-tk-xem").addEventListener("click",taiNkTk);
+$("nk-chep").addEventListener("click",function(){
+  if(!nkTk)return;
+  var t="THỐNG KÊ KHAI NHẬT KÝ CÔNG TÁC\nTừ "+vn(nkTk.tu)+" đến "+vn(nkTk.den)+" ("+nkTk.soNgayLam+" ngày làm việc)\n";
+  nkTk.ds.slice().sort(function(a,b){return (b.thieu-a.thieu)||(b.tre-a.tre)||xepVi(a.hoTen,b.hoTen)}).forEach(function(p,i){
+    t+="\n"+(i+1)+". "+p.hoTen+": phải khai "+p.phai+", đúng hạn "+p.dung+", khai trễ "+p.tre+", thiếu "+p.thieu
+      +(p.thieu?"\n   Ngày thiếu: "+p.ngayThieu.map(nkNgan).join(", "):"")+(p.tre?"\n   Ngày khai trễ: "+p.ngayTre.map(nkNgan).join(", "):"")});
+  $("tin").value=t;$("tt-chep").textContent="";$("hoptin").showModal()});
+$("nk-nghithem").addEventListener("click",function(){
+  var g=$("nk-nghingay").value;if(!g){$("nk-nghiloi").textContent="Chọn ngày nghỉ.";return}
+  $("nk-nghiloi").textContent="";
+  nkGoi("nkDatNghi",g,true).then(function(a){nkTt.nghi=a;$("nk-nghingay").value="";veNk();taiNkTk();taiNkDv()},function(e){$("nk-nghiloi").textContent=nkLoi(e)})});
+$("tab-nk").addEventListener("click",function(){doiTab("nk")});
+function nkVeTab(){ // gọi mỗi lần vẽ lại trang: ẩn tab khi chưa đăng nhập hoặc bản không có nhật ký
+  var co=!!(kho.coNk&&kho.coNk());$("tab-nk").hidden=!co;
+  if(!co){nkTt=null;nkHo=null;nkDv=null;nkTk=null;nkDaNap="";nkChon="";if(tab==="nk")doiTab("bc")}}
 
 
 var hen=setTimeout(function(){if(!baoCoDinh)bao(daTai?"Danh sách có thể chưa mới nhất, đang chờ kết nối.":"Chưa tải được danh sách. Kiểm tra mạng; trang sẽ tự hiện khi kết nối lại.")},10000);
