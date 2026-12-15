@@ -395,7 +395,7 @@ $("zl-kiem").addEventListener("click",function(){
   $("zl-kiem").disabled=true;$("zl-loi").textContent="Đang kiểm tra…";
   goi("zaloKiem",phien).then(function(r){$("zl-kiem").disabled=false;
     if(r.coZalo){toi.coZalo=true;$("zl-loi").textContent="";veZalo();veToi()}
-    else $("zl-loi").textContent="Chưa thấy tin của đồng chí. Nhắn đúng mã cho bot rồi bấm lại."},
+    else $("zl-loi").textContent="Chưa thấy tin của đồng chí. Nhắn đúng mã cho bot, chờ vài giây rồi bấm lại."},
     function(x){$("zl-kiem").disabled=false;$("zl-loi").textContent=loiZalo(x)})});
 $("zl-bo").addEventListener("click",function(){
   goi("zaloBo",phien).then(function(){toi.coZalo=false;veToi();$("hopzalo").close()},function(x){$("zl-loi").textContent=loiZalo(x)})});
