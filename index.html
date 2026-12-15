@@ -375,7 +375,7 @@ form{display:flex;flex-direction:column;gap:12px}
   <form id="bieucb" novalidate>
     <div class="truong"><label for="cb-ten" id="td-cb">Thêm cán bộ: họ và tên</label><input id="cb-ten" autocomplete="off"></div>
     <div class="truong"><label for="cb-email">Email đăng nhập và nhận tin nhắc</label><input id="cb-email" type="email" autocomplete="off" autocapitalize="off"></div>
-    <label class="chon" for="cb-chihuy"><input type="checkbox" id="cb-chihuy"> Là chỉ huy duyệt báo cáo</label>
+    <label class="chon" for="cb-chihuy"><input type="checkbox" id="cb-chihuy"> Là ban chỉ huy: duyệt báo cáo, xem lịch công tác BCH (không sửa)</label>
     <label class="chon" for="cb-xemhet"><input type="checkbox" id="cb-xemhet"> Là Trưởng công an: xem tất cả văn bản và lịch công tác BCH, không sửa</label>
     <label class="chon" for="cb-nhaplieu"><input type="checkbox" id="cb-nhaplieu"> Được nhập liệu, xem tất cả văn bản và lịch công tác BCH</label>
     <p class="loi" id="loicb" role="alert"></p>
@@ -521,7 +521,7 @@ function tai(){
     if(co(e,"CHUA_DANG_NHAP")){raNgoai();return}
     c.bao("Chưa tải được danh sách mới nhất. Kiểm tra mạng; trang sẽ tự thử lại.")})}
 function taiCb(){if(phien&&toi&&toi.nhapLieu)goi("layCanBo",phien).then(function(a){c.cb(a)},function(){})}
-function taiLich(){if(phien&&toi&&(toi.nhapLieu||toi.xemHet)&&xemLich)goi("layLich",phien).then(function(a){c.lich(a)},function(){})}
+function taiLich(){if(phien&&toi&&(toi.nhapLieu||toi.xemHet||toi.chiHuy)&&xemLich)goi("layLich",phien).then(function(a){c.lich(a)},function(){})}
 function ghi(p){dangGhi=true;return p.then(function(ds){dangGhi=false;c.ds(ds,true)},function(e){dangGhi=false;throw e})}
 
 // ----- Đăng nhập: email → mã 6 số gửi về thư → nhớ máy -----
@@ -565,7 +565,7 @@ return {
   duocDanhDau:function(r){return !!toi&&(toi.nhapLieu||!r||r.thucHien===toi.hoTen||r.duyet===toi.hoTen)},
   coNk:function(){return !!(toi&&toi.nk)},
   nkGoi:function(){return goi.apply(null,[arguments[0],phien].concat(Array.prototype.slice.call(arguments,1)))},
-  coLich:function(){return !!(toi&&(toi.nhapLieu||toi.xemHet))},
+  coLich:function(){return !!(toi&&(toi.nhapLieu||toi.xemHet||toi.chiHuy))},
   chuaCoGi:function(){return toi?(toi.nhapLieu?"":toi.xemHet?"Chưa có văn bản nào được nhập.":"Đồng chí chưa có văn bản nào được giao."):"Đăng nhập để xem văn bản được giao."},
   truocKhiGhi:function(viec){if(toi)viec();else moDangNhap()},
   loi:loi,
