@@ -206,7 +206,7 @@ form{display:flex;flex-direction:column;gap:12px}
 
   <div class="tab" role="group" aria-label="Chọn phần">
     <button type="button" id="tab-bc" aria-pressed="true">Hạn báo cáo</button>
-    <button type="button" id="tab-lich" aria-pressed="false">Lịch công tác</button>
+    <button type="button" id="tab-lich" aria-pressed="false">Lịch công tác BCH</button>
     <button type="button" id="tab-nk" aria-pressed="false" hidden>Nhật ký ngày</button>
   </div>
 
@@ -376,8 +376,8 @@ form{display:flex;flex-direction:column;gap:12px}
     <div class="truong"><label for="cb-ten" id="td-cb">Thêm cán bộ: họ và tên</label><input id="cb-ten" autocomplete="off"></div>
     <div class="truong"><label for="cb-email">Email đăng nhập và nhận tin nhắc</label><input id="cb-email" type="email" autocomplete="off" autocapitalize="off"></div>
     <label class="chon" for="cb-chihuy"><input type="checkbox" id="cb-chihuy"> Là chỉ huy duyệt báo cáo</label>
-    <label class="chon" for="cb-xemhet"><input type="checkbox" id="cb-xemhet"> Là Trưởng công an: xem tất cả văn bản và lịch công tác, không sửa</label>
-    <label class="chon" for="cb-nhaplieu"><input type="checkbox" id="cb-nhaplieu"> Được nhập liệu, xem tất cả văn bản và lịch công tác</label>
+    <label class="chon" for="cb-xemhet"><input type="checkbox" id="cb-xemhet"> Là Trưởng công an: xem tất cả văn bản và lịch công tác BCH, không sửa</label>
+    <label class="chon" for="cb-nhaplieu"><input type="checkbox" id="cb-nhaplieu"> Được nhập liệu, xem tất cả văn bản và lịch công tác BCH</label>
     <p class="loi" id="loicb" role="alert"></p>
     <div class="nut">
       <button type="button" class="xoa" id="xoacb" hidden>Xoá cán bộ</button>
@@ -839,7 +839,7 @@ function veLich(){
   var tr=$("tronglich");
   if(co){tr.hidden=true}
   else{tr.hidden=false;
-    tr.textContent=!lichDaMo?"Cần nhập mã của đơn vị để xem lịch công tác. Bấm lại vào “Lịch công tác” để nhập mã.":(lich.length?"Không có lịch hôm nay, ngày mai và những ngày tới.":"Chưa có lịch nào. Bấm “+ Thêm lịch” để nhập.")}
+    tr.textContent=!lichDaMo?"Cần nhập mã của đơn vị để xem lịch công tác. Bấm lại vào “Lịch công tác BCH” để nhập mã.":(lich.length?"Không có lịch hôm nay, ngày mai và những ngày tới.":"Chưa có lịch nào. Bấm “+ Thêm lịch” để nhập.")}
 }
 
 function doiTab(t){
