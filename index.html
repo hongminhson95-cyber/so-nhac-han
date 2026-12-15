@@ -264,6 +264,7 @@ form{display:flex;flex-direction:column;gap:12px}
     <div class="truong"><label for="cb-ten" id="td-cb">Thêm cán bộ: họ và tên</label><input id="cb-ten" autocomplete="off"></div>
     <div class="truong"><label for="cb-email">Email đăng nhập và nhận tin nhắc</label><input id="cb-email" type="email" autocomplete="off" autocapitalize="off"></div>
     <label class="chon" for="cb-chihuy"><input type="checkbox" id="cb-chihuy"> Là chỉ huy duyệt báo cáo</label>
+    <label class="chon" for="cb-xemhet"><input type="checkbox" id="cb-xemhet"> Là Trưởng công an: xem tất cả văn bản và lịch công tác, không sửa</label>
     <label class="chon" for="cb-nhaplieu"><input type="checkbox" id="cb-nhaplieu"> Được nhập liệu, xem tất cả văn bản và lịch công tác</label>
     <p class="loi" id="loicb" role="alert"></p>
     <div class="nut">
@@ -290,6 +291,22 @@ form{display:flex;flex-direction:column;gap:12px}
       <button type="submit" class="chinh" id="nutdn2">Xác nhận</button>
     </div>
   </form>
+</dialog>
+<dialog id="hopzalo">
+  <h3>Nhận nhắc qua Zalo</h3>
+  <div id="zl-noi">
+    <p class="ten-vb">Tin phân công và tin nhắc hạn sẽ hiện thêm trên Zalo. Email vẫn gửi như cũ.</p>
+    <p>1. Mở Zalo, tìm <b id="zl-bot">bot nhắc hạn của đơn vị</b> <a id="zl-link" target="_blank" rel="noopener" hidden>(mở bot)</a>.</p>
+    <p>2. Nhắn cho bot đúng mã này: <b id="zl-ma" style="font-size:1.4rem;letter-spacing:2px">…</b></p>
+    <p>3. Quay lại đây, bấm “Tôi đã nhắn xong”.</p>
+  </div>
+  <p class="ten-vb" id="zl-roi" hidden>Zalo của đồng chí đã được nối. Tin nhắc sẽ hiện trên Zalo, email vẫn gửi như cũ.</p>
+  <p class="loi" id="zl-loi" role="alert"></p>
+  <div class="nut">
+    <button type="button" id="zl-dong">Đóng</button>
+    <button type="button" id="zl-bo" hidden>Ngắt Zalo</button>
+    <button type="button" class="chinh" id="zl-kiem">Tôi đã nhắn xong</button>
+  </div>
 </dialog>
 
 <dialog id="hoptin">
@@ -341,7 +358,7 @@ function veToi(){
   oToi.replaceChildren();
   var b=document.createElement("button");b.type="button";b.className="nho";
   if(toi){
-    var s=document.createElement("span");s.textContent=toi.hoTen+(toi.nhapLieu?" (nhập liệu)":"");
+    var s=document.createElement("span");s.textContent=toi.hoTen+(toi.nhapLieu?" (nhập liệu)":toi.xemHet?" (trưởng công an, xem tất cả)":"");
     b.textContent="Đăng xuất";
     // Hỏi lại trước khi thoát để khỏi bấm nhầm
     b.addEventListener("click",function(){
@@ -352,9 +369,36 @@ function veToi(){
       kh.addEventListener("click",veToi);
       oToi.replaceChildren(h,kh,co2);kh.focus();
     });
-    oToi.append(s,b);
+    oToi.append(s);
+    if(toi.zaloBat){var z=document.createElement("button");z.type="button";z.className="nho";
+      z.textContent=toi.coZalo?"Zalo: đã nối":"Nhận nhắc qua Zalo";z.addEventListener("click",moZalo);oToi.append(z)}
+    oToi.append(b);
   }else{b.textContent="Đăng nhập";b.addEventListener("click",moDangNhap);oToi.appendChild(b)}
 }
+
+// ----- Nối Zalo: lấy mã → nhắn mã cho bot → bấm kiểm -----
+function veZalo(){var co2=!!(toi&&toi.coZalo);
+  $("zl-noi").hidden=co2;$("zl-roi").hidden=!co2;$("zl-bo").hidden=!co2;$("zl-kiem").hidden=co2;$("zl-kiem").disabled=false}
+function loiZalo(e){
+  if(co(e,"ZALO_CHUA_BAT"))return "Đơn vị chưa bật kênh Zalo.";
+  if(co(e,"CHUA_DANG_NHAP")){$("hopzalo").close();return loi(e)}
+  return "Chưa làm được, kiểm tra mạng rồi bấm lại.";}
+function moZalo(){
+  if(!toi)return;$("zl-loi").textContent="";veZalo();$("hopzalo").showModal();
+  if(toi.coZalo)return;
+  $("zl-ma").textContent="…";
+  goi("zaloMa",phien).then(function(r){$("zl-ma").textContent=r.ma;if(r.bot)$("zl-bot").textContent=r.bot;
+    if(/^https:\/\//.test(r.link||"")){$("zl-link").href=r.link;$("zl-link").hidden=false}},
+    function(x){$("zl-loi").textContent=loiZalo(x)})}
+$("zl-dong").addEventListener("click",function(){$("hopzalo").close()});
+$("zl-kiem").addEventListener("click",function(){
+  $("zl-kiem").disabled=true;$("zl-loi").textContent="Đang kiểm tra…";
+  goi("zaloKiem",phien).then(function(r){$("zl-kiem").disabled=false;
+    if(r.coZalo){toi.coZalo=true;$("zl-loi").textContent="";veZalo();veToi()}
+    else $("zl-loi").textContent="Chưa thấy tin của đồng chí. Nhắn đúng mã cho bot rồi bấm lại."},
+    function(x){$("zl-kiem").disabled=false;$("zl-loi").textContent=loiZalo(x)})});
+$("zl-bo").addEventListener("click",function(){
+  goi("zaloBo",phien).then(function(){toi.coZalo=false;veToi();$("hopzalo").close()},function(x){$("zl-loi").textContent=loiZalo(x)})});
 
 // ----- Tải dữ liệu -----
 function nhan(r){toi=r.toi;veToi();c.ds(r.vanBan,true);c.veLai();taiCb();taiLich()}
@@ -365,7 +409,7 @@ function tai(){
     if(co(e,"CHUA_DANG_NHAP")){raNgoai();return}
     c.bao("Chưa tải được danh sách mới nhất. Kiểm tra mạng; trang sẽ tự thử lại.")})}
 function taiCb(){if(phien&&toi&&toi.nhapLieu)goi("layCanBo",phien).then(function(a){c.cb(a)},function(){})}
-function taiLich(){if(phien&&toi&&toi.nhapLieu&&xemLich)goi("layLich",phien).then(function(a){c.lich(a)},function(){})}
+function taiLich(){if(phien&&toi&&(toi.nhapLieu||toi.xemHet)&&xemLich)goi("layLich",phien).then(function(a){c.lich(a)},function(){})}
 function ghi(p){dangGhi=true;return p.then(function(ds){dangGhi=false;c.ds(ds,true)},function(e){dangGhi=false;throw e})}
 
 // ----- Đăng nhập: email → mã 6 số gửi về thư → nhớ máy -----
@@ -405,9 +449,9 @@ $("bieudn2").addEventListener("submit",function(ev){
 
 return {
   duocGhi:function(){return !!(toi&&toi.nhapLieu)},
-  duocDanhDau:function(){return !!toi},
-  coLich:function(){return !!(toi&&toi.nhapLieu)},
-  chuaCoGi:function(){return toi?(toi.nhapLieu?"":"Đồng chí chưa có văn bản nào được giao."):"Đăng nhập để xem văn bản được giao."},
+  duocDanhDau:function(r){return !!toi&&(toi.nhapLieu||!r||r.thucHien===toi.hoTen||r.duyet===toi.hoTen)},
+  coLich:function(){return !!(toi&&(toi.nhapLieu||toi.xemHet))},
+  chuaCoGi:function(){return toi?(toi.nhapLieu?"":toi.xemHet?"Chưa có văn bản nào được nhập.":"Đồng chí chưa có văn bản nào được giao."):"Đăng nhập để xem văn bản được giao."},
   truocKhiGhi:function(viec){if(toi)viec();else moDangNhap()},
   loi:loi,
   luu:function(d){return ghi(goi("luu",phien,d))},
@@ -472,7 +516,7 @@ function ve(){
   napGoiY("dscq",khacNhau(function(r){return [r.coQuan]}));
   napGoiY("dsnoinhan",khacNhau(function(r){return [r.noiNhan]}));
 
-  var hienXong=$("hienxong").checked, ng=$("nguoi").value, cq=$("coquan").value, duocGhi=kho.duocGhi(), danhDau=!!(kho.duocDanhDau&&kho.duocDanhDau());
+  var hienXong=$("hienxong").checked, ng=$("nguoi").value, cq=$("coquan").value, duocGhi=kho.duocGhi();
   var xem=rows.filter(function(r){
     var k=loai(r);
     if(k==="xong"&&!hienXong)return false;
@@ -499,6 +543,7 @@ function ve(){
     o.forEach(function(c){var d=el("div");d.append(el("dt","",c[0]),el("dd","",c[1]));dl2.appendChild(d)});
     li.appendChild(dl2);
     if(r.ghiChu)li.appendChild(el("p","ghichu","Ghi chú: "+r.ghiChu));
+    var danhDau=!!(kho.duocDanhDau&&kho.duocDanhDau(r));
     if(duocGhi!==false||danhDau){
       var v=el("div","viec");
       var b1=el("button","nho",r.xong?"Mở lại":"Đánh dấu đã báo cáo");b1.type="button";
@@ -571,20 +616,20 @@ function veCb(){
   if(!canBo.length){ul.appendChild(el("li","rong","Chưa có cán bộ nào. Nhập họ tên ở dưới rồi bấm Thêm cán bộ."));return}
   canBo.slice().sort(function(a,b){return xepVi(a.hoTen,b.hoTen)}).forEach(function(c){
     var li=el("li"),trai=el("div");
-    trai.append(el("div","ten",c.hoTen+(c.chiHuy?" (chỉ huy duyệt)":"")+(c.nhapLieu?" (nhập liệu)":"")),el("div","thu",c.email||"chưa có email"));
+    trai.append(el("div","ten",c.hoTen+(c.xemHet?" (trưởng công an)":"")+(c.chiHuy?" (chỉ huy duyệt)":"")+(c.nhapLieu?" (nhập liệu)":"")),el("div","thu",c.email||"chưa có email"));
     var b=el("button","nho","Sửa");b.type="button";b.addEventListener("click",function(){dienCb(c)});
     li.append(trai,b);ul.appendChild(li)})}
 function dienCb(c){
   suaCb=c||null;choXoaCb=false;
   $("td-cb").textContent=c?"Sửa cán bộ: họ và tên":"Thêm cán bộ: họ và tên";
-  $("cb-ten").value=c?c.hoTen:"";$("cb-email").value=c?c.email:"";$("cb-chihuy").checked=!!(c&&c.chiHuy);$("cb-nhaplieu").checked=!!(c&&c.nhapLieu);
+  $("cb-ten").value=c?c.hoTen:"";$("cb-email").value=c?c.email:"";$("cb-chihuy").checked=!!(c&&c.chiHuy);$("cb-nhaplieu").checked=!!(c&&c.nhapLieu);$("cb-xemhet").checked=!!(c&&c.xemHet);
   $("luucb").textContent=c?"Lưu thay đổi":"Thêm cán bộ";$("luucb").disabled=false;
   var x=$("xoacb");x.hidden=!c;x.disabled=false;x.textContent="Xoá cán bộ";$("loicb").textContent=""}
 $("nutcb").addEventListener("click",function(){kho.truocKhiGhi(function(){dienCb(null);veCb();$("hopcb").showModal()})});
 $("dongcb").addEventListener("click",function(){$("hopcb").close()});
 $("bieucb").addEventListener("submit",function(ev){
   ev.preventDefault();
-  var d={id:suaCb?suaCb.id:"",hoTen:$("cb-ten").value.trim().replace(/\s+/g," "),email:$("cb-email").value.trim(),chiHuy:$("cb-chihuy").checked,nhapLieu:$("cb-nhaplieu").checked};
+  var d={id:suaCb?suaCb.id:"",hoTen:$("cb-ten").value.trim().replace(/\s+/g," "),email:$("cb-email").value.trim(),chiHuy:$("cb-chihuy").checked,nhapLieu:$("cb-nhaplieu").checked,xemHet:$("cb-xemhet").checked};
   if(!d.hoTen){$("loicb").textContent="Nhập họ và tên.";$("cb-ten").focus();return}
   if(d.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)){$("loicb").textContent="Email chưa đúng dạng, ví dụ ten@gmail.com.";$("cb-email").focus();return}
   if(canBo.some(function(c){return c.id!==d.id&&c.hoTen.toLowerCase()===d.hoTen.toLowerCase()})){$("loicb").textContent="Đã có cán bộ tên này trong danh sách.";return}
@@ -744,7 +789,7 @@ kho.batDau({
   bao:function(msg,coDinh){clearTimeout(hen);if(coDinh)daTai=true;bao(msg,coDinh);ve()},
   // cb: danh sách cán bộ mới
   cb:function(a){
-    canBo=(Array.isArray(a)?a:[]).map(function(x){return {id:chu(x.id),hoTen:chu(x.hoTen),email:chu(x.email),chiHuy:x.chiHuy===true,nhapLieu:x.nhapLieu===true}}).filter(function(c){return c.hoTen});
+    canBo=(Array.isArray(a)?a:[]).map(function(x){return {id:chu(x.id),hoTen:chu(x.hoTen),email:chu(x.email),chiHuy:x.chiHuy===true,nhapLieu:x.nhapLieu===true,xemHet:x.xemHet===true}}).filter(function(c){return c.hoTen});
     veCb();
     if($("hopvb").open){napNguoi($("f-th"),tenCb(false));napNguoi($("f-duyet"),tenCb(true));$("goiycb").hidden=canBo.length>0}},
   // lich: danh sách lịch công tác mới
